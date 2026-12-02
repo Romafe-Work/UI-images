@@ -17,7 +17,7 @@ import { DEVOLUCOES, estadoDev, NOME_ESTADO } from '../portal/devolucoes-dados';
 import { estadoEncomenda, resumoPedido } from '../portal/pedidos-v6';
 import { GUIAS } from '../portal/guias-dados';
 import { resumoGuia } from '../portal/guias-v4';
-import { recomendacoes, nomeCurto } from '../portal/recomendar';
+import { recomendacoes, nomeCurto, paraCompletar, cartao, fichaHtml as fichaRec } from '../portal/recomendar';
 import { resumoFatura } from '../portal/faturas-v3';
 import { resumoDevolucao, todasDevolucoes } from '../portal/devolucoes-v2';
 
@@ -29,10 +29,17 @@ const norm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 /* ---------- comparador ---------- */
 function comparar(m: HTMLElement): void {
-  $(m, '[data-sg-comparacao]')!.innerHTML = comparacao($<HTMLSelectElement>(m, '[data-sg-ref]')!.value, $<HTMLSelectElement>(m, '[data-sg-carro]')!.value, $<HTMLSelectElement>(m, '[data-sg-ordem]')!.value);
+  const ref = $<HTMLSelectElement>(m, '[data-sg-ref]')!.value;
+  /* (2 dez.) por baixo das alternativas, o que vai junto com a peça (portal/recomendar.ts) */
+  $(m, '[data-sg-comparacao]')!.innerHTML = comparacao(ref, $<HTMLSelectElement>(m, '[data-sg-carro]')!.value, $<HTMLSelectElement>(m, '[data-sg-ordem]')!.value) + fichaRec(ref).replace('rec--ficha', 'rec--largo');
 }
 
 /* ---------- lote ---------- */
+/** (2 dez.) «Faltam no lote?»: o que sai na mesma desmontagem das peças encontradas */
+function completarLote(refs: string[]): string {
+  const qs = paraCompletar(refs); if (!qs.length) return '';
+  return `<section class="rec rec--largo" aria-labelledby="sg-lote-rec"><h2 class="rec__t" id="sg-lote-rec">Faltam no lote?</h2><ul class="rec__lista rec__lista--grelha">${qs.map((q) => cartao({ ...q, porque: `Com ${q.de[1]} ${q.de[2]}: ${q.porque}` }, q.de[2])).join('')}</ul></section>`;
+}
 const lotes = new WeakMap<HTMLElement, LinhaLote[]>();
 function desenharLote(m: HTMLElement): void {
   const ls = lotes.get(m) ?? [], ok = ls.filter((l) => l.estado === 'ok'), conf = ls.filter((l) => l.estado === 'confirmar'), nao = ls.filter((l) => l.estado === 'nao');
@@ -45,7 +52,7 @@ function desenharLote(m: HTMLElement): void {
         : `${esc(l.r![1])} ${esc(l.r![2])}<small>${esc(l.r![3])}</small>${l.estado === 'confirmar' ? `<label class="sg__conf"><input type="checkbox" data-sg-lote-conf="${i}"> Confirmo</label>` : ''}`}</td>
       <td class="hx__num">${l.r ? euros(liquido(l.r) * l.qtd) : '—'}</td></tr>`).join('')}</tbody></table></div>
     <div class="hx__acoes"><button type="button" class="btn btn--acao" data-sg-lote-carrinho${ok.length ? '' : ' disabled'}>${'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="btn__icone" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 6H6"/></svg>'}<span class="btn__rotulo">Pôr ${ok.length} ${ok.length === 1 ? 'artigo' : 'artigos'} no carrinho</span></button>
-      ${conf.length ? `<span class="hx__semdados">${conf.length} ${conf.length === 1 ? 'linha precisa' : 'linhas precisam'} de confirmação antes de entrar.</span>` : ''}</div>`;
+      ${conf.length ? `<span class="hx__semdados">${conf.length} ${conf.length === 1 ? 'linha precisa' : 'linhas precisam'} de confirmação antes de entrar.</span>` : ''}</div>${completarLote(ok.map((l) => l.r![2]))}`;
 }
 function lerTexto(m: HTMLElement, texto: string): void {
   const ls = lerLote(texto);
@@ -133,6 +140,13 @@ function responder(p: string): string {
   if (dv) return `<b>${dv.num}</b>: ${resumoDevolucao(dv)} ${ir('devolucoes', 'Abrir a devolução', 'goparts:abrir-devolucao', dv.num)}`;
   if (ped) return `<b>${ped.num}</b>: ${resumoPedido(ped)} ${ir('pedidos', 'Abrir o pedido', 'goparts:abrir-pedido', ped.num)}`;
   const ref = REFERENCIAS.find((r) => n.includes(norm(r[2])));
+  /* (2 dez.) o que falta no carrinho ou no orçamento aberto */
+  if (/falta|complet|esquec/.test(q) && /carrinho|orçamento|orcamento|lista/.test(q)) {
+    const lista = /orçamento|orcamento|lista/.test(q), refs = lista ? Array.from(document.querySelectorAll<HTMLElement>('.ecra:not([hidden]) .lst__linha--peca')).map((li) => li.dataset.ref ?? '') : carrinho.todas().map((l) => l.ref);
+    if (!refs.length) return lista ? 'Abra a Minha lista com peças e pergunte outra vez.' : 'O carrinho está vazio.';
+    const qs = paraCompletar(refs);
+    return qs.length ? `Para completar ${lista ? 'o orçamento' : 'o carrinho'}:<ul class="bot__recs">${qs.map((x) => `<li><b>${nomeCurto(x.r)}</b> (com ${x.de[1]} ${x.de[2]}) — ${esc(x.porque)}${lista ? '' : ` <button type="button" class="bot__ir" data-rec-adicionar="${esc(x.r[2])}" data-rec-origem="bot">Adicionar ›</button>`}</li>`).join('')}</ul>` : `Não vejo nada em falta: as peças ${lista ? 'do orçamento' : 'do carrinho'} não pedem outras na mesma desmontagem.`;
+  }
   /* (2 dez.) «o que levo com…», «vai junto», «recomendas», «também compram» */
   if (ref && /levo|leva|junto|junta|recomend|sugest|tambem|também|compram|complet/.test(q)) {
     const rs = recomendacoes(ref[2]);
@@ -162,6 +176,20 @@ function montarBot(): void {
     </section>`;
   document.body.append(bot);
 }
+/* (2 dez.) as perguntas de atalho mudam com o ecrã */
+function atalhos(): string[] {
+  const e = document.querySelector<HTMLElement>('.ecra:not([hidden])')?.dataset.ecra ?? '';
+  const ref = document.querySelector<HTMLElement>('.ecra:not([hidden]) main[data-ref]')?.dataset.ref || (document.querySelector<HTMLSelectElement>('.ecra:not([hidden]) [data-sg-ref]')?.value ?? '');
+  if (ref && (e === 'catalogo' || e === 'comparador')) return [`O que levo com o ${ref}?`, `Equivalentes ${ref}`, 'O que falta no carrinho?'];
+  if (e.startsWith('lista')) return ['O que falta no orçamento?', 'O que falta no carrinho?', 'Equivalentes VKBA 6556'];
+  if (['pedidos', 'guias', 'faturas', 'devolucoes'].includes(e)) return ['Onde está o P2024/001233?', 'Faturas por pagar', 'Guia GR2024/08640', 'Devoluções'];
+  return ['O que falta no carrinho?', 'O que levo com o VKMC 01250-2?', 'Onde está o P2024/001233?', 'Faturas por pagar'];
+}
+function pintarAtalhos(): void {
+  const c = document.querySelector<HTMLElement>('.bot__sugestoes'); if (!c) return;
+  const a = atalhos(), k = a.join('|'); if (c.dataset.k === k) return;
+  c.dataset.k = k; c.innerHTML = a.map((x) => `<button type="button" data-bot-perg="${esc(x)}">${esc(x)}</button>`).join('');
+}
 function perguntar(t: string): void {
   const c = document.querySelector('[data-bot-conversa]')!; if (!t.trim()) return;
   c.insertAdjacentHTML('beforeend', `<li class="bot__msg bot__msg--eu">${esc(t)}</li><li class="bot__msg">${responder(t)}</li>`);
@@ -173,7 +201,7 @@ export function iniciar(): void {
     const c = vivo('comparador'); if (c && !c.dataset.sgPronto) { c.dataset.sgPronto = '1'; comparar(c); }
     const a = vivo('alertas'); if (a && !a.dataset.sgPronto) { a.dataset.sgPronto = '1'; desenharAlertas(a); }
     if (a) { let r: string | null = null; try { r = sessionStorage.getItem('goparts:alerta-ref'); sessionStorage.removeItem('goparts:alerta-ref'); } catch { /* nada */ } if (r) { $<HTMLSelectElement>(a, '[data-sg-alerta-ref]')!.value = r; $<HTMLElement>(a, '[data-sg-alerta-criar]')!.focus(); } }
-    montarBot(); marcarInteresse();
+    montarBot(); pintarAtalhos(); marcarInteresse();
   };
   let pedido = 0; new MutationObserver(() => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; armar(); }); }).observe(document.body, { childList: true, subtree: true });
   requestAnimationFrame(armar);

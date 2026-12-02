@@ -26,6 +26,7 @@ import { REFERENCIAS } from '../portal/catalogo-dados';
 import { rolamentoSvg } from '../../../comum/rolamento-svg';
 import { portal } from '../portal/base';
 import * as carrinho from './carrinho';
+import { paraCompletar, cartao } from '../portal/recomendar';
 import {
   euros, dinheiro, num, plural, contas, totalPeca, totalMao, doCatalogo, linhaPeca, linhaMao, linhaCusto, colunas,
   listaHtml, gavetaHtml, previaHtml, gravacao, botaoLista, ESTADO_NOME, LISTAS, NOVA, IC, L,
@@ -119,7 +120,21 @@ function recalcular(lst: HTMLElement): void {
   /* «há N campos por corrigir», por baixo do cabeçalho */
   let porque = lst.querySelector<HTMLElement>('.lst__porque');
   if (invalidos && !porque) { lst.querySelector('.lst__topo')!.insertAdjacentHTML('beforeend', '<p class="lst__porque" id="lst-porque"></p>'); porque = lst.querySelector<HTMLElement>('.lst__porque'); }
+  completar(lst);
   if (porque) { if (invalidos) porque.innerHTML = `${L(IC.alert)}${invalidos === 1 ? 'Há 1 campo por corrigir' : `Há ${invalidos} campos por corrigir`}; a lista guarda-se depois de o${invalidos === 1 ? '' : 's'} corrigires.`; else porque.remove(); }
+}
+
+/* ---------- (2 dez.) «Para completar o orçamento» ----------
+   As peças que saem na mesma desmontagem das que estão na lista (portal/recomendar.ts), com o porquê; «Pôr na
+   lista» junta-a como no «Adicionar peças». Só aparece numa lista editável com peças. */
+function completar(lst: HTMLElement): void {
+  const sec = lst.querySelector<HTMLElement>('[data-seccao="pecas"]'); if (!sec) return;
+  const refs = lerLista(lst).pecas.map((p) => p.ref), qs = lst.classList.contains('is-leitura') ? [] : paraCompletar(refs);
+  const chave = qs.map((q) => q.r[2]).join('|');
+  let el = sec.querySelector<HTMLElement>('.rec--lista');
+  if (el?.dataset.chave === chave) return;
+  el?.remove(); if (!qs.length) return;
+  sec.insertAdjacentHTML('beforeend', `<section class="rec rec--lista" data-chave="${chave}" aria-labelledby="lst-rec-t"><h3 class="rec__t" id="lst-rec-t">Para completar o orçamento</h3><ul class="rec__lista rec__lista--grelha">${qs.map((q) => cartao({ ...q, porque: `Com ${q.de[1]} ${q.de[2]}: ${q.porque}` }, q.de[2], 'lista')).join('')}</ul></section>`);
 }
 
 /* ---------- o estado da gravação ---------- */
@@ -360,6 +375,10 @@ function adicionarEscolhida(g: ComOrigem, lst: HTMLElement): void {
   const r = REFERENCIAS.find((x) => x[2] === sel.dataset.ref)!;
   if (!quieto()) sel.animate([{ backgroundColor: 'var(--i3-azul-suave)' }, { backgroundColor: 'transparent' }], { duration: 300 });
   fecharGaveta(g, false);
+  juntarPeca(lst, r, q);
+}
+/** Põe a referência na lista (soma-se à linha que já existe), com o aviso e «Desfazer». */
+function juntarPeca(lst: HTMLElement, r: (typeof REFERENCIAS)[number], q: number): void {
   const ja = lst.querySelector<HTMLElement>(`.lst__linha--peca[data-ref="${CSS.escape(r[2])}"]`);
   if (ja) {
     /* a mesma referência: soma-se à linha que já existe */
@@ -455,6 +474,10 @@ function receberDoCatalogo(): void {
 /* ---------- ligar ---------- */
 let sairPara: string | null = null;
 export function iniciar(): void {
+  document.addEventListener('click', (ev) => {
+    const b = (ev.target as Element).closest?.<HTMLElement>('[data-rec-lista]'), lst = b?.closest<HTMLElement>('.lst'); if (!b || !lst) return;
+    const r = REFERENCIAS.find((x) => x[2] === b.dataset.recLista); if (r) { juntarPeca(lst, r, 1); recalcular(lst); sujar(lst); }
+  });
   window.addEventListener('click', (ev) => {
     if (editando()) return;
     const t = ev.target as Element;

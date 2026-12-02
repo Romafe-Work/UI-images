@@ -17,6 +17,7 @@ import cart from 'lucide-static/icons/shopping-cart.svg?raw';
 import wrench from 'lucide-static/icons/wrench.svg?raw';
 import users from 'lucide-static/icons/users.svg?raw';
 import packagePlus from 'lucide-static/icons/package-plus.svg?raw';
+import listPlus from 'lucide-static/icons/list-plus.svg?raw';
 
 export type Fonte = 'trabalho' | 'outros';
 export interface Recomendacao { r: Referencia; qtd: number; fonte: Fonte; porque: string; pct?: number }
@@ -86,13 +87,14 @@ const nomeCurto = (r: Referencia) => `${r[0].charAt(0).toLowerCase()}${r[0].slic
 export { nomeCurto };
 
 /** Um cartão: a peça (abre a ficha), o porquê, o preço, a disponibilidade e «Adicionar». */
-export function cartao(q: Recomendacao, origem: string): string {
+export function cartao(q: Recomendacao, origem: string, destino: 'carrinho' | 'lista' = 'carrinho'): string {
   const s = stock(q.r);
   return `<li class="rec__c rec__c--${q.fonte}">
     <button type="button" class="rec__peca" data-sg-ficha="${esc(q.r[2])}" data-sg-fab="${esc(q.r[1])}"><small>${q.r[2] === origem ? 'O mesmo, para o outro lado' : `${esc(q.r[1])} · ${esc(q.r[0])}`}</small><b>${esc(q.r[2])}</b></button>
     <p class="rec__porque">${q.fonte === 'trabalho' ? L(wrench) : L(users)}<span>${esc(q.porque)}</span></p>
     <p class="rec__fim"><b>${euros(liquido(q.r))}</b><span class="rec__disp rec__disp--${s ? (q.r[6] ? 'ok' : 'pouco') : 'sem'}">${q.r[6] ? 'Porto · hoje' : q.r[7] ? 'Sacavém · amanhã' : 'Por encomenda'}</span></p>
-    <button type="button" class="btn btn--acao btn--sm rec__add" data-rec-adicionar="${esc(q.r[2])}" data-rec-origem="${esc(origem)}">${L(cart, 'btn__icone')}<span class="btn__rotulo">Adicionar</span></button>
+    ${destino === 'lista' ? `<button type="button" class="btn btn--acao btn--sm rec__add" data-rec-lista="${esc(q.r[2])}">${L(listPlus, 'btn__icone')}<span class="btn__rotulo">Pôr na lista</span></button>`
+      : `<button type="button" class="btn btn--acao btn--sm rec__add" data-rec-adicionar="${esc(q.r[2])}" data-rec-origem="${esc(origem)}">${L(cart, 'btn__icone')}<span class="btn__rotulo">Adicionar</span></button>`}
   </li>`;
 }
 
@@ -107,4 +109,19 @@ export function fichaHtml(ref: string): string {
       ${conj.length ? `<p class="rec__conj"><span>As ${conj.length + 1} peças do trabalho: <b>${euros(soma)}</b> sem IVA</span><button type="button" class="btn btn--acao btn--sm" data-rec-conjunto="${esc([ref, ...conj.map((q) => q.r[2])].join('|'))}">${L(packagePlus, 'btn__icone')}<span class="btn__rotulo">Adicionar o conjunto</span></button></p>` : ''}</div>` : ''}
     ${outros.length ? `<div class="rec__grupo"><h2 class="rec__t">${L(users)}Outras oficinas também levaram</h2><ul class="rec__lista">${outros.map((q) => cartao(q, ref)).join('')}</ul></div>` : ''}
   </section>`;
+}
+
+/** (2 dez.) Para o Início: o que outras oficinas levam com as peças que esta oficina já pediu (sem o que já pediu
+    e sem os pares, que no Início não fazem sentido). Cada uma diz de que pedido vem. */
+export function paraSi(pedidos: { num: string; artigos: [number, number, string, number][] }[]): (Recomendacao & { pedido: string })[] {
+  const ja = new Map<string, string>();
+  pedidos.forEach((p) => p.artigos.forEach(([, , d]) => { const r = [...REFERENCIAS].sort((a, b) => b[2].length - a[2].length).find((x) => d.replace(/\s/g, '').includes(x[2].replace(/\s/g, ''))); if (r && !ja.has(r[2])) ja.set(r[2], p.num); }));
+  const vistos = new Set<string>();
+  return [...ja].flatMap(([ref, pedido]) => recomendacoes(ref, [...ja.keys()]).filter((q) => q.r[2] !== ref).map((q) => ({ ...q, pedido, porque: `${q.porque.replace(/\.$/, '')} — pediu-a no ${pedido}.` })))
+    .sort((a, b) => (b.pct ?? 50) - (a.pct ?? 50))
+    .filter((q) => !vistos.has(q.r[2]) && vistos.add(q.r[2])).slice(0, 3);
+}
+export function inicioHtml(pedidos: Parameters<typeof paraSi>[0]): string {
+  const qs = paraSi(pedidos); if (!qs.length) return '';
+  return `<section class="mt__sec rec rec--largo rec--inicio" aria-labelledby="mt-rec-t"><header class="mt__sec-cabeca"><div><h2 class="mt__sec-t" id="mt-rec-t">Quem pede o que pede, também leva.</h2><p class="mt__sec-sub">${L(users)}Das encomendas de outras oficinas, a partir das peças dos seus pedidos</p></div></header><ul class="rec__lista">${qs.map((q) => cartao(q, q.pedido)).join('')}</ul></section>`;
 }

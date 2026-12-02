@@ -79,3 +79,9 @@
 .dvn__motivos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .dvn__motivo { height: 30px; padding: 0 12px; border: 1px solid var(--c-borda-forte); border-radius: 999px; background: var(--c-superficie-2); color: var(--c-texto); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .dvn__motivo:hover { border-color: #f58220; }
+
+/* ---------- (2 dez.) noutros ecrãs: lista, comparador, lote, início, pesquisa ---------- */
+.rec__lista--grelha, .rec--largo .rec__lista { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.rec--largo { margin-top: 20px; }
+.rec--largo .rec__grupo + .rec__grupo { margin-top: 8px; }
+.rec--lista { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--c-borda); }
