@@ -14,9 +14,10 @@
 import * as carrinho from './carrinho';
 import { responder } from './sugestoes';
 import { servicosDemo as S, norm, type Artigo, type Recomendacao } from '../portal/v9/servicos';
-import { AssistantProductCard, RecommendationReason, CompatibleParts, ACOES_BOT, ACOES_EQUIP, ACOES_PESQ, ACOES_CAT, esc, euros, L, ICONES, valida, seloDemo, imgDe } from '../portal/v9/componentes';
+import { AssistantProductCard, RecommendationReason, CompatibleParts, ACOES_BOT, ACOES_EQUIP, ACOES_PESQ, ACOES_CAT, ACOES_PED, esc, euros, L, ICONES, valida, seloDemo, imgDe } from '../portal/v9/componentes';
 import { MAIS_PESQUISADOS } from '../portal/montra';
 import { mostrar } from '../../../comum/ecras';
+import { servicoPedidos, EST, previsaoTexto } from '../portal/v9/pedidos-v9';
 import { azulejoPeca } from '../portal/pecas-img';
 
 const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.animacoes === 'nao';
@@ -112,7 +113,7 @@ function exemplos(p: HTMLElement): void {
    ========================================================= */
 /* (2 dez.) o contexto: o equipamento (e o componente) que a Garagem V9 tem aberto. Fica na sessão, por isso
    acompanha a conversa de ecrã em ecrã; muda-se ou tira-se na barra do painel. */
-export type Contexto = { id: string; rotulo: string; ref?: string; tipo?: 'equipamento' | 'pesquisa' | 'catalogo'; catalogo?: { familia?: string; serie?: string; marca?: string; aplicacao?: string; refs: string[] }; pesquisa?: { q: string; refs: string[]; resultados: string[]; sugestao?: string } };
+export type Contexto = { id: string; rotulo: string; ref?: string; tipo?: 'equipamento' | 'pesquisa' | 'catalogo' | 'pedido'; catalogo?: { familia?: string; serie?: string; marca?: string; aplicacao?: string; refs: string[] }; pesquisa?: { q: string; refs: string[]; resultados: string[]; sugestao?: string } };
 export const contexto = () => ler<Contexto | null>(K.contexto, null);
 export function definirContexto(c: Contexto | null): void {
   if (c) gravar(K.contexto, c); else try { sessionStorage.removeItem(K.contexto); } catch { /* nada */ }
@@ -121,13 +122,13 @@ export function definirContexto(c: Contexto | null): void {
 function pintarContexto(p: HTMLElement): void {
   const bar = p.querySelector<HTMLElement>('[data-v9-bot-ctx]'); if (!bar) return;
   const c = contexto(); bar.hidden = !c;
-  const acoes = p.querySelector<HTMLElement>('[data-v9-bot-acoes]')!, lista = c ? (c.tipo === 'pesquisa' ? ACOES_PESQ : c.tipo === 'catalogo' ? ACOES_CAT : ACOES_EQUIP) : ACOES_BOT, k = lista.map(([x]) => x).join('|');
+  const acoes = p.querySelector<HTMLElement>('[data-v9-bot-acoes]')!, lista = c ? (c.tipo === 'pesquisa' ? ACOES_PESQ : c.tipo === 'catalogo' ? ACOES_CAT : c.tipo === 'pedido' ? ACOES_PED : ACOES_EQUIP) : ACOES_BOT, k = lista.map(([x]) => x).join('|');
   if (acoes.dataset.k !== k) { acoes.dataset.k = k; acoes.innerHTML = lista.map(([x, t]) => `<button type="button" data-v9-bot-acao="${x}">${t}</button>`).join(''); }
   if (!c) return;
-  const a = c.ref && !c.tipo?.match(/pesquisa|catalogo/) ? S.catalogo.artigo(c.ref) : undefined;
+  const a = c.ref && !c.tipo?.match(/pesquisa|catalogo|pedido/) ? S.catalogo.artigo(c.ref) : undefined;
   bar.querySelector('[data-v9-ctx-t]')!.textContent = a ? `${c.rotulo} · ${a.fabricante} ${a.ref}` : c.rotulo;
   const sel = bar.querySelector<HTMLSelectElement>('[data-v9-ctx-mudar]')!;
-  sel.hidden = c.tipo === 'pesquisa' || c.tipo === 'catalogo';
+  sel.hidden = c.tipo === 'pesquisa' || c.tipo === 'catalogo' || c.tipo === 'pedido';
   sel.innerHTML = `<option value="">Mudar…</option>${S.parque.lista().map((e) => `<option value="${esc(e.id)}"${e.id === c.id ? ' disabled' : ''}>${esc(e.codigo)} · ${esc(e.nome)}</option>`).join('')}`;
 }
 const rotuloDe = (id: string) => { const e = S.parque.equipamento(id); return e ? `${e.nome} ${e.codigo} — ${e.linha}` : id; };
@@ -202,7 +203,20 @@ function responderCatalogo(intencao: string, c: Contexto): string | null {
   if (intencao === 'c-equip') { const xs = S.parque.lista().flatMap((e) => S.parque.componentes(e.id).filter((x) => !k.familia || x.artigo.ref && arts.some((a) => a.ref === x.artigo.ref) || (k.familia && S.catalogo.artigo(x.artigo.ref)?.categoria && arts.length === 0)).map((x) => ({ e, x }))); return xs.length ? `Nos seus equipamentos, desta seleção:<ul class="bot__recs">${xs.slice(0, 6).map(({ e, x }) => `<li><b>${esc(x.artigo.ref)}</b> — ${esc(e.nome)} ${esc(e.codigo)} (${esc(x.posicao)})</li>`).join('')}</ul>${pesq({ familia: k.familia ?? '', soEquip: true }, 'Pesquisar só os dos meus equipamentos')}` : `Nenhum equipamento da sua Garagem tem componentes de ${esc(onde)} associados. ${k.familia ? irFam(k.familia) : ''}`; }
   return null;
 }
+function responderPedido(intencao: string, c: Contexto): string | null {
+  const p = servicoPedidos.pedido(c.id); if (!p) return null;
+  const pend = p.linhas.filter((l) => l.pendente), semInfo = ' Não tenho essa informação confirmada: posso passar à equipa comercial. <button type="button" class="bot__ir" data-v9-bot-acao="apoio">Falar com a equipa comercial ›</button>';
+  const nome = (l: (typeof p.linhas)[number]) => esc(l.artigo ? `${l.artigo.fabricante} ${l.artigo.ref}` : l.desc);
+  if (intencao === 'o-onde') { const ult = [...p.etapas].reverse().find((e) => e.quando); return `<b>${esc(p.num)}</b>: ${EST[p.estado].nome.toLowerCase()}${ult ? ` — último passo «${esc(ult.nome)}» a ${esc(ult.quando)}${ult.nota ? ` (${esc(ult.nota)})` : ''}` : ''}. ${p.expedicoes.length ? `${p.expedicoes.length} ${p.expedicoes.length === 1 ? 'expedição' : 'expedições'}: ${p.expedicoes.map((e) => esc(e.guia)).join(', ')}.` : 'Ainda não saiu do armazém.'} <button type="button" class="bot__ir" data-o9-aba-bot="acompanhamento">Ver o acompanhamento ›</button>`; }
+  if (intencao === 'o-pendentes') return pend.length ? `Por expedir em ${esc(p.num)}:<ul class="bot__recs">${pend.map((l) => `<li><b>${l.pendente} × ${nome(l)}</b> — ${l.previsao?.confirmada && l.previsao.data ? `previsto ${esc(l.previsao.data)} (${esc(l.previsao.origem.toLowerCase())})` : 'sem previsão confirmada'}</li>`).join('')}</ul>` : `Em ${esc(p.num)} não há artigos pendentes: foi tudo expedido.`;
+  if (intencao === 'o-entrega') { const t = previsaoTexto(p); return p.estado === 'concluido' ? `${esc(p.num)} já foi entregue (${esc(p.etapas[p.etapas.length - 1].quando)}).` : pend.some((l) => !l.previsao?.confirmada) ? `${esc(p.num)}: ${esc(t)}.${semInfo}` : `${esc(p.num)}: ${esc(t)} — segundo ${esc(pend[0]?.previsao?.origem.toLowerCase() ?? 'o registo do pedido')}.`; }
+  if (intencao === 'o-alternativas') { const alts = pend.filter((l) => l.artigo).flatMap((l) => S.compat.alternativas(l.artigo!.ref)).filter((r) => r.artigo.porto + r.artigo.sacavem > 0); return alts.length ? `Alternativas verificadas em stock para os pendentes:${cartoes(alts.map((r) => r.artigo), alts)}<small class="v9-msg__nota">Não troco nada no pedido: a substituição pede-se à equipa comercial e só avança com a sua confirmação.</small>` : pend.length ? `Não há alternativas verificadas em stock para os pendentes de ${esc(p.num)}.${semInfo}` : `${esc(p.num)} não tem artigos pendentes.`; }
+  if (intencao === 'o-repetir') return `Abro a revisão de ${esc(p.num)}: vê o preço de então e o de agora, a disponibilidade e o que já não está no catálogo, antes de pôr no carrinho. <button type="button" class="bot__ir" data-o9-rep-pedido="${esc(p.num)}">Rever e repetir ›</button>`;
+  if (intencao === 'o-guia') return p.expedicoes.length ? `Guias de ${esc(p.num)}: ${p.expedicoes.map((e) => `<b>${esc(e.guia)}</b> (${esc(e.data)}${e.fatura ? `, fatura ${esc(e.fatura)}` : ''})`).join('; ')}. <button type="button" class="bot__ir" data-o9-aba-bot="documentos">Ver os documentos ›</button>` : `${esc(p.num)} ainda não tem guia de remessa: não saiu do armazém.`;
+  return null;
+}
 function responderEquip(intencao: string, c: Contexto): string | null {
+  if (c.tipo === 'pedido') return responderPedido(intencao, c);
   if (c.tipo === 'catalogo') return responderCatalogo(intencao, c);
   if (c.tipo === 'pesquisa') return responderPesquisa(intencao, c);
   const e = S.parque.equipamento(c.id); if (!e) return null;
@@ -287,7 +301,7 @@ function abrirBot(p: HTMLElement, contexto = ''): void {
   else dizer(p, null, () => PEDIDOS_INTENCAO.encontrar);
 }
 function acaoBot(p: HTMLElement, k: string): void {
-  const nome = [...ACOES_BOT, ...ACOES_EQUIP, ...ACOES_PESQ, ...ACOES_CAT].find(([x]) => x === k)?.[1] ?? k;
+  const nome = [...ACOES_BOT, ...ACOES_EQUIP, ...ACOES_PESQ, ...ACOES_CAT, ...ACOES_PED].find(([x]) => x === k)?.[1] ?? k;
   gravar(K.bot, { aberto: true, intencao: k });
   if (k === 'apoio') { dizer(p, nome, () => responderV9('apoio', 'apoio')); return; }
   const ctx = contexto(); if (ctx) { const r = responderEquip(k, ctx); if (r) { gravar(K.bot, { aberto: true, intencao: '' }); dizer(p, nome, () => r); return; } }

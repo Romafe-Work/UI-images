@@ -190,6 +190,11 @@ export const ACOES_EQUIP: [string, string][] = [
   ['eq-pecas', 'Peças para este equipamento'], ['equivalente', 'Componente equivalente'], ['disponibilidade', 'Consultar disponibilidade'],
   ['eq-complementares', 'Componentes complementares'], ['eq-compras', 'Compras anteriores'], ['apoio', 'Pedir apoio técnico'],
 ];
+/** (2 dez.) com um pedido no contexto (Pedidos V9) */
+export const ACOES_PED: [string, string][] = [
+  ['o-onde', 'Onde está o meu pedido?'], ['o-pendentes', 'Que artigos ainda estão pendentes?'], ['o-entrega', 'Quando está prevista a entrega?'],
+  ['o-alternativas', 'Existem alternativas disponíveis?'], ['o-repetir', 'Quero repetir esta encomenda'], ['o-guia', 'Onde está a guia de remessa?'], ['apoio', 'Falar com a equipa comercial'],
+];
 /** (2 dez.) com o catálogo no contexto (Catálogo V9) */
 export const ACOES_CAT: [string, string][] = [
   ['c-escolher', 'Ajude-me a escolher um produto desta família'], ['c-gamas', 'Qual a diferença entre estas gamas?'], ['c-complementos', 'Que componentes complementam esta montagem?'],

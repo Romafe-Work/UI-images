@@ -9,6 +9,7 @@ import { garagemPagina, garagemPaginaV2, garagemPaginaV3 } from './garagem';
 import { garagemV9Html, type EstadoG9 } from './v9/garagem-v9';
 import { pesquisaV9Html, type EstadoP9 } from './v9/pesquisa-v9';
 import { catalogoV9Html, type EstadoPaginaC9 } from './v9/catalogo-v9';
+import { pedidosV9Html, type EstadoPaginaO } from './v9/pedidos-v9';
 import type { EcraGoParts } from '../ids';
 import { portal } from './base';
 import { estadosInicio, estadosCatalogo, estadosPedidos, estadosGuias, estadosFaturas, estadosDevolucoes } from './estados';
@@ -81,9 +82,12 @@ export const ecrasPortal: EcraGoParts[] = [
     /* 15 out. (tarde): o segundo briefing dela, «Order journey» — a cronologia passa a ser o ecrã; a tabela fica como alternativa */
     { id: 'v5', nota: 'Cronologia: os pedidos do mais recente para o mais antigo, por mês, numa linha vertical que se desenha com o scroll; o pedido ativo a laranja; cada cartão abre-se no sítio (resumo, percurso só com os passos confirmados, artigos, entrega, documentos). Filtros compactos com etiquetas; «Tabela» como alternativa.', html: portal('pedidos', pedidosV4(), undefined, { menu: true, rodape: false }) },
     /* 26 nov. (briefing «Redesign premium do Histórico de pedidos»): a v6 no motor comum dos documentos; a v5 sai da lista */
-    { id: 'v6', nota: 'Os meus pedidos (26 nov.): cronologia compacta por mês (recolhível) com colunas fixas — pedido, data, artigos e armazém; estado da encomenda, processamento e modalidade separados, com ícone e texto; total sem IVA; uma barra de filtros com etiquetas e contagem; a mesma lista em Tabela ordenável; o painel à direita com o percurso real, os artigos pedidos e servidos, a entrega e a guia, a fatura e as devoluções que existem · 2 dez.: «Pontos de atenção» no topo, no painel o Resumo (uma frase que liga os documentos) e os Próximos passos (encomendar outra vez, devolver, perguntar ao assistente), e a pesquisa que percebe frases (Enter → filtros)', html: portal('pedidos', pedidosV6(), undefined, { menu: true, rodape: false }) }].filter((v) => v.id !== 'v5') as EcraGoParts['versoes'],
+    { id: 'v6', nota: 'Os meus pedidos (26 nov.): cronologia compacta por mês (recolhível) com colunas fixas — pedido, data, artigos e armazém; estado da encomenda, processamento e modalidade separados, com ícone e texto; total sem IVA; uma barra de filtros com etiquetas e contagem; a mesma lista em Tabela ordenável; o painel à direita com o percurso real, os artigos pedidos e servidos, a entrega e a guia, a fatura e as devoluções que existem · 2 dez.: «Pontos de atenção» no topo, no painel o Resumo (uma frase que liga os documentos) e os Próximos passos (encomendar outra vez, devolver, perguntar ao assistente), e a pesquisa que percebe frases (Enter → filtros)', html: portal('pedidos', pedidosV6(), undefined, { menu: true, rodape: false }) },
+    /* 2 dez. (briefing V9 dos Pedidos): a v6 fica disponível */
+    { id: 'v9', nota: 'Centro de acompanhamento (2 dez., briefing V9): seis indicadores numa linha que filtram (em processamento, expedidos em parte, a aguardar artigos, expedidos, concluídos, a precisar de atenção); lista operacional, blocos expansíveis com progresso, cronologia e «Artigos pendentes» agrupáveis por referência, pedido, marca, família, equipamento ou previsão; pesquisa por pedido, referência interna, artigo, marca, equipamento, guia ou fatura; filtros guardáveis e CSV; o pedido num painel largo (resumo, artigos com barra de quantidades e histórico, acompanhamento com a linha do tempo, expedições em árvore, documentos pedido → guias → faturas → devoluções → notas de crédito, recomendações discretas nos pedidos com problemas, apoio comercial); repetir pedido, artigo, seleção ou compras habituais sempre por uma revisão com preço de então e de agora; associar a equipamentos; acontecimentos do que os dados registam; o Bot Peça a Peça com «A consultar: Pedido …». Só datas e previsões registadas; o pedido EX- é de demonstração', html: portal('pedidos', pedidosV9Html(), undefined, { menu: true, rodape: false }) }].filter((v) => v.id !== 'v5') as EcraGoParts['versoes'],
     objetivo: 'Os pedidos feitos: filtros por datas, número, referência e estado; os totais em cima e a lista com o estado de cada um.' },
   ...estadosPedidos(),
+  ...estadosPedidos9(),
   /* 13 out. 2026: ela não gostou da v1 (a do Figma-WebShop-GoParts) — fica só a v2 */
   { id: 'guias', nome: '13 · Guias de remessa', fluxo: FLUXO, versoes: [
     /* 13 out. 2026: ela, «faz este screen com exemplos e animações» e «coloca animações e todos os estados possíveis» */
@@ -127,6 +131,16 @@ export const ecrasPortal: EcraGoParts[] = [
 ];
 
 /** (20 out., V5) os estados do painel (10.1…). */
+/* (2 dez.) os estados dos Pedidos V9 */
+function estadosPedidos9(): EcraGoParts[] {
+  const E: [EstadoPaginaO, string, string, string][] = [
+    ['carga', 'pedidos9-carga', '12.9 · Pedidos a carregar', 'A lista espera em esqueleto, com a forma das linhas.'],
+    ['vazio', 'pedidos9-vazio', '12.10 · Sem pedidos', 'Conta sem pedidos: diz-se o que vai aparecer e leva-se à pesquisa.'],
+    ['erro', 'pedidos9-erro', '12.11 · Pedidos não carregaram', 'Diz-se o que falhou e tenta-se de novo; os documentos e o bot continuam.'],
+  ];
+  return E.map(([est, id, nome, objetivo]) => ({ id: id as EcraGoParts['id'], nome, fluxo: FLUXO, estadoDe: 'pedidos' as EcraGoParts['id'], objetivo, versoes: [{ id: 'v9', nota: 'Pedidos V9 (2 dez.)', html: portal('pedidos', pedidosV9Html(est).replace('class="portal ', 'class="portal portal--estado '), undefined, { menu: true, rodape: false }) }] }));
+}
+
 /* (2 dez.) os estados do Catálogo V9 */
 function estadosCatalogo9(): EcraGoParts[] {
   const E: [EstadoPaginaC9, string, string, string][] = [

@@ -162,3 +162,19 @@ export const SOLUCOES_DEMO: SolucaoDemo[] = [
   { id: 'transmissao', nome: 'Transmissão de potência no motor', explicacao: 'A distribuição, a bomba de água e a correia de acessórios com o tensor: as que se trocam na mesma desmontagem.', familias: ['Distribuição', 'Bombas de água', 'Correias', 'Tensores'], refs: ['VKMC 01250-2', 'VKPC 88618', 'VKMV 6PK1873', 'VKM 38236'],
     conjunto: { titulo: 'Correia de acessórios com o tensor', explicacao: 'O tensor gasta-se com a correia: uma correia nova num tensor cansado dura menos e pode chiar.', refs: ['VKMV 6PK1873', 'VKM 38236'], papeis: ['Correia', 'Tensor'] } },
 ];
+
+/* =========================================================
+   (2 dez.) PEDIDOS V9 — um pedido industrial de DEMONSTRAÇÃO, com duas expedições parciais e linhas pendentes
+   (uma com previsão confirmada pelo fornecedor, outra sem previsão). Os seis pedidos do protótipo (pedidos-dados.ts)
+   continuam a ser os da conta. Números EX… = demonstração.
+   ========================================================= */
+export type PedidoDemo = { num: string; refCliente: string; data: string; armazem: string; obs: string;
+  linhas: { ref: string; pedida: number; previsao?: { data: string; confirmada: boolean; origem: string } }[];
+  expedicoes: { guia: string; data: string; hora: string; linhas: [string, number][]; fatura?: string }[];
+  etapas: [string, string, string?][] };
+export const PEDIDOS_DEMO: PedidoDemo[] = [
+  { num: 'EX-2024/0702', refCliente: 'OT-2207 · Linha 02', data: '01/07/2024', armazem: 'Porto (1)', obs: 'Paragem programada da Linha 02',
+    linhas: [{ ref: '6206-C3', pedida: 10, previsao: { data: '12/07/2024', confirmada: true, origem: 'Confirmada pelo fornecedor a 03/07' } }, { ref: '30X47X7 HMS5 RG', pedida: 10 }, { ref: 'LGMT 2/1', pedida: 2 }, { ref: '6205-C3', pedida: 4, previsao: { data: '', confirmada: false, origem: 'Sem previsão do fornecedor' } }],
+    expedicoes: [{ guia: 'EXG-2024/1101', data: '02/07/2024', hora: '15:10', linhas: [['6206-C3', 4], ['30X47X7 HMS5 RG', 10], ['LGMT 2/1', 2]], fatura: 'EXF-2024/0880' }, { guia: 'EXG-2024/1120', data: '05/07/2024', hora: '11:40', linhas: [['6206-C3', 2]] }],
+    etapas: [['Recebido', '01/07 08:05'], ['Confirmado', '01/07 09:30'], ['Em preparação', '01/07 10:15', 'Faltam 6206-C3 e 6205-C3 no Porto'], ['Expedido em parte', '02/07 15:10', 'Guia EXG-2024/1101'], ['Expedido em parte', '05/07 11:40', 'Guia EXG-2024/1120'], ['Entregue', '', 'Faltam 4 × 6206-C3 e 4 × 6205-C3']] },
+];
