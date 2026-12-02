@@ -127,3 +127,38 @@ RELACOES_DEMO.push(
 );
 /** pesquisas recentes de exemplo da conta (a pesquisa guarda as novas no navegador) */
 export const PESQUISAS_DEMO = ['6206', 'Rolamento 25x52x15', 'Vedante FKM', 'LGMT 2'];
+
+/* =========================================================
+   (2 dez.) CATÁLOGO V9 — a organização do portefólio (DEMONSTRAÇÃO).
+   As famílias e as marcas são as que o catálogo do protótipo tem; o agrupamento em quatro grandes áreas, os textos
+   e as soluções por aplicação são de exemplo (em produção vêm da hierarquia do catálogo e do marketing técnico).
+   Sem logótipos oficiais nem fotografias: as marcas aparecem pelo nome e as peças pelos desenhos ilustrativos.
+   ========================================================= */
+export type AreaDemo = { id: string; nome: string; descricao: string; familias: string[] };
+export const AREAS_DEMO: AreaDemo[] = [
+  { id: 'rolamentos', nome: 'Rolamentos e montagem', descricao: 'Rolamentos rígidos de esferas para motores, bombas e redutores, kits de rolamento de roda e as ferramentas para os montar sem os danificar.', familias: ['Rolamentos', 'Rolamentos de roda', 'Ferramentas de montagem'] },
+  { id: 'vedacao', nome: 'Vedação e lubrificação', descricao: 'Retentores radiais em NBR e FKM e massas para rolamentos: o que protege a montagem e a mantém a trabalhar.', familias: ['Vedantes', 'Lubrificantes'] },
+  { id: 'transmissao', nome: 'Transmissão de potência', descricao: 'Kits de distribuição, correias poli-V, tensores e juntas homocinéticas: o que leva o movimento do motor às rodas e aos acessórios.', familias: ['Distribuição', 'Correias', 'Tensores', 'Transmissão'] },
+  { id: 'refrigeracao', nome: 'Refrigeração do motor', descricao: 'Bombas de água — em muitos motores movidas pela correia de distribuição e trocadas com ela.', familias: ['Bombas de água'] },
+];
+export const DESCRICAO_FAMILIA: Record<string, string> = {
+  Rolamentos: 'Rolamentos rígidos de esferas, abertos, blindados (2Z) ou vedados (2RS), com folga normal ou C3. Escolhem-se pelo furo, pelo diâmetro exterior e pela largura.',
+  'Rolamentos de roda': 'Kits de rolamento de roda por eixo, com as porcas e os anéis de retenção do fabricante.',
+  'Ferramentas de montagem': 'Anéis e casquilhos de impacto para montar rolamentos a frio sem passar a força pelas esferas.',
+  Vedantes: 'Retentores radiais com mola: o perfil e o material dizem a velocidade, a pressão e a temperatura que aguentam.',
+  Lubrificantes: 'Massas para rolamentos: a consistência (NLGI) e o óleo base escolhem-se pela velocidade e pela temperatura.',
+  'Distribuição': 'Kits de distribuição com correia, rolos e, nalguns, a bomba de água: trocam-se de uma vez.',
+  Correias: 'Correias poli-V para os acessórios do motor: escolhem-se pelo número de nervuras e pelo comprimento.',
+  Tensores: 'Tensores automáticos da correia de acessórios: gastam-se com a correia.',
+  'Transmissão': 'Juntas homocinéticas do lado da roda, com o fole e a massa.',
+  'Bombas de água': 'Bombas de água do circuito de refrigeração.',
+};
+export type SolucaoDemo = { id: string; nome: string; explicacao: string; familias: string[]; refs: string[]; conjunto?: { titulo: string; explicacao: string; refs: string[]; papeis: string[] } };
+export const SOLUCOES_DEMO: SolucaoDemo[] = [
+  { id: 'montagem', nome: 'Montagem de rolamentos', explicacao: 'O rolamento, a vedação da tampa, a massa e a ferramenta para o montar a frio: o que uma montagem precisa para não voltar a abrir cedo.', familias: ['Rolamentos', 'Vedantes', 'Lubrificantes', 'Ferramentas de montagem'], refs: ['6206-C3', '30X47X7 HMS5 RG', 'LGMT 2/1', 'TMFT 24'],
+    conjunto: { titulo: 'Montagem de um 6206 aberto', explicacao: 'O rolamento aberto não traz vedação nem massa: o retentor de 30 mm fecha a tampa e a massa lubrifica-o na montagem.', refs: ['6206-C3', '30X47X7 HMS5 RG', 'LGMT 2/1'], papeis: ['Rolamento', 'Vedação', 'Lubrificação'] } },
+  { id: 'vedacao', nome: 'Vedação industrial', explicacao: 'Retentores radiais por medida de veio e alojamento; o material decide a temperatura: NBR até 100 °C, FKM até 200 °C.', familias: ['Vedantes'], refs: ['30X47X7 HMS5 RG', '30X47X7 HMSA10 V', '25X52X7 HMS5 RG'] },
+  { id: 'lubrificacao', nome: 'Lubrificação de rolamentos', explicacao: 'Os rolamentos abertos lubrificam-se na montagem; os blindados e os vedados já vêm com massa.', familias: ['Lubrificantes', 'Rolamentos'], refs: ['LGMT 2/1', '6205-C3', '6206-C3'] },
+  { id: 'transmissao', nome: 'Transmissão de potência no motor', explicacao: 'A distribuição, a bomba de água e a correia de acessórios com o tensor: as que se trocam na mesma desmontagem.', familias: ['Distribuição', 'Bombas de água', 'Correias', 'Tensores'], refs: ['VKMC 01250-2', 'VKPC 88618', 'VKMV 6PK1873', 'VKM 38236'],
+    conjunto: { titulo: 'Correia de acessórios com o tensor', explicacao: 'O tensor gasta-se com a correia: uma correia nova num tensor cansado dura menos e pode chiar.', refs: ['VKMV 6PK1873', 'VKM 38236'], papeis: ['Correia', 'Tensor'] } },
+];

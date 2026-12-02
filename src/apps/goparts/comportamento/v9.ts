@@ -14,7 +14,7 @@
 import * as carrinho from './carrinho';
 import { responder } from './sugestoes';
 import { servicosDemo as S, norm, type Artigo, type Recomendacao } from '../portal/v9/servicos';
-import { AssistantProductCard, RecommendationReason, CompatibleParts, ACOES_BOT, ACOES_EQUIP, ACOES_PESQ, esc, euros, L, ICONES, valida, seloDemo, imgDe } from '../portal/v9/componentes';
+import { AssistantProductCard, RecommendationReason, CompatibleParts, ACOES_BOT, ACOES_EQUIP, ACOES_PESQ, ACOES_CAT, esc, euros, L, ICONES, valida, seloDemo, imgDe } from '../portal/v9/componentes';
 import { MAIS_PESQUISADOS } from '../portal/montra';
 import { mostrar } from '../../../comum/ecras';
 import { azulejoPeca } from '../portal/pecas-img';
@@ -112,7 +112,7 @@ function exemplos(p: HTMLElement): void {
    ========================================================= */
 /* (2 dez.) o contexto: o equipamento (e o componente) que a Garagem V9 tem aberto. Fica na sessão, por isso
    acompanha a conversa de ecrã em ecrã; muda-se ou tira-se na barra do painel. */
-export type Contexto = { id: string; rotulo: string; ref?: string; tipo?: 'equipamento' | 'pesquisa'; pesquisa?: { q: string; refs: string[]; resultados: string[]; sugestao?: string } };
+export type Contexto = { id: string; rotulo: string; ref?: string; tipo?: 'equipamento' | 'pesquisa' | 'catalogo'; catalogo?: { familia?: string; serie?: string; marca?: string; aplicacao?: string; refs: string[] }; pesquisa?: { q: string; refs: string[]; resultados: string[]; sugestao?: string } };
 export const contexto = () => ler<Contexto | null>(K.contexto, null);
 export function definirContexto(c: Contexto | null): void {
   if (c) gravar(K.contexto, c); else try { sessionStorage.removeItem(K.contexto); } catch { /* nada */ }
@@ -121,13 +121,13 @@ export function definirContexto(c: Contexto | null): void {
 function pintarContexto(p: HTMLElement): void {
   const bar = p.querySelector<HTMLElement>('[data-v9-bot-ctx]'); if (!bar) return;
   const c = contexto(); bar.hidden = !c;
-  const acoes = p.querySelector<HTMLElement>('[data-v9-bot-acoes]')!, lista = c ? (c.tipo === 'pesquisa' ? ACOES_PESQ : ACOES_EQUIP) : ACOES_BOT, k = lista.map(([x]) => x).join('|');
+  const acoes = p.querySelector<HTMLElement>('[data-v9-bot-acoes]')!, lista = c ? (c.tipo === 'pesquisa' ? ACOES_PESQ : c.tipo === 'catalogo' ? ACOES_CAT : ACOES_EQUIP) : ACOES_BOT, k = lista.map(([x]) => x).join('|');
   if (acoes.dataset.k !== k) { acoes.dataset.k = k; acoes.innerHTML = lista.map(([x, t]) => `<button type="button" data-v9-bot-acao="${x}">${t}</button>`).join(''); }
   if (!c) return;
-  const a = c.ref && c.tipo !== 'pesquisa' ? S.catalogo.artigo(c.ref) : undefined;
+  const a = c.ref && !c.tipo?.match(/pesquisa|catalogo/) ? S.catalogo.artigo(c.ref) : undefined;
   bar.querySelector('[data-v9-ctx-t]')!.textContent = a ? `${c.rotulo} · ${a.fabricante} ${a.ref}` : c.rotulo;
   const sel = bar.querySelector<HTMLSelectElement>('[data-v9-ctx-mudar]')!;
-  sel.hidden = c.tipo === 'pesquisa';
+  sel.hidden = c.tipo === 'pesquisa' || c.tipo === 'catalogo';
   sel.innerHTML = `<option value="">Mudar…</option>${S.parque.lista().map((e) => `<option value="${esc(e.id)}"${e.id === c.id ? ' disabled' : ''}>${esc(e.codigo)} · ${esc(e.nome)}</option>`).join('')}`;
 }
 const rotuloDe = (id: string) => { const e = S.parque.equipamento(id); return e ? `${e.nome} ${e.codigo} — ${e.linha}` : id; };
@@ -185,7 +185,25 @@ function responderPesquisa(intencao: string, c: Contexto): string | null {
   }
   return null;
 }
+function responderCatalogo(intencao: string, c: Contexto): string | null {
+  const k = c.catalogo; if (!k) return null;
+  const arts = k.refs.map((r) => S.catalogo.artigo(r)).filter((a): a is Artigo => !!a), onde = [k.familia, k.serie, k.marca].filter(Boolean).join(' · ') || 'este catálogo';
+  const irFam = (f: string) => `<button type="button" class="bot__ir" data-c9-ir="${esc(JSON.stringify({ modo: 'familia', familia: f }))}">${esc(f)} ›</button>`;
+  const pesq = (o: object, t: string) => `<button type="button" class="bot__ir" data-c9-pesquisar="${esc(JSON.stringify(o))}">${t} ›</button>`;
+  if (intencao === 'c-escolher') return arts.length ? `Em <b>${esc(onde)}</b> há ${arts.length} ${arts.length === 1 ? 'artigo' : 'artigos'}. Para escolher, diga-me as medidas (d × D × B), a vedação ou a temperatura — ou filtre na pesquisa técnica. ${pesq({ familia: k.familia ?? '', marcas: k.marca ? [k.marca] : [] }, 'Abrir a pesquisa com esta família')}${cartoes(arts.slice(0, 3))}` : 'Escolha uma família no catálogo e eu ajudo a escolher dentro dela.';
+  if (intencao === 'c-gamas') {
+    const series = [...new Set(arts.map((a) => (/^(6\d)/.exec(a.ref)?.[1] ? `Série ${/^(6\d)/.exec(a.ref)![1]}` : '')).filter(Boolean))];
+    if (series.length > 1) return `Em ${esc(onde)}: ${series.map(esc).join(' e ')}. A série 62 é a ligeira e a 63 a média: para o mesmo furo, a 63 tem mais diâmetro exterior e largura, e aguenta mais carga. Abra a tabela técnica para ver as medidas lado a lado. ${pesq({ familia: k.familia ?? '' }, 'Ver na tabela técnica')}`;
+    const vs = [...new Set(arts.map((a) => S.fichas[a.ref]?.['Vedação'] ?? S.fichas[a.ref]?.['Material']).filter(Boolean))];
+    return vs.length > 1 ? `Em ${esc(onde)} as gamas distinguem-se por ${vs.map(esc).join(', ')}. Diga-me a montagem e eu mostro as que servem.` : `Não tenho gamas registadas em ${esc(onde)} para comparar.`;
+  }
+  if (intencao === 'c-complementos') { const v = new Set<string>(); const rs = arts.flatMap((a) => [...S.compat.compativeis(a.ref), ...S.relacoes.complementos(a.ref)]).filter((r) => valida(r) && !arts.some((a) => a.ref === r.artigo.ref) && !v.has(r.artigo.ref) && v.add(r.artigo.ref)); return rs.length ? `Para ${esc(onde)}:${cartoes(rs.slice(0, 4).map((r) => r.artigo), rs.slice(0, 4))}` : `Não tenho complementos com dados para ${esc(onde)}.`; }
+  if (intencao === 'c-alternativas') { const rs = arts.flatMap((a) => S.compat.alternativas(a.ref)).filter((r) => !k.marca || r.artigo.fabricante !== k.marca); return rs.length ? `Alternativas de outras marcas:${cartoes(rs.slice(0, 4).map((r) => r.artigo), rs.slice(0, 4))}` : `Não há equivalências registadas para ${esc(onde)} noutras marcas.`; }
+  if (intencao === 'c-equip') { const xs = S.parque.lista().flatMap((e) => S.parque.componentes(e.id).filter((x) => !k.familia || x.artigo.ref && arts.some((a) => a.ref === x.artigo.ref) || (k.familia && S.catalogo.artigo(x.artigo.ref)?.categoria && arts.length === 0)).map((x) => ({ e, x }))); return xs.length ? `Nos seus equipamentos, desta seleção:<ul class="bot__recs">${xs.slice(0, 6).map(({ e, x }) => `<li><b>${esc(x.artigo.ref)}</b> — ${esc(e.nome)} ${esc(e.codigo)} (${esc(x.posicao)})</li>`).join('')}</ul>${pesq({ familia: k.familia ?? '', soEquip: true }, 'Pesquisar só os dos meus equipamentos')}` : `Nenhum equipamento da sua Garagem tem componentes de ${esc(onde)} associados. ${k.familia ? irFam(k.familia) : ''}`; }
+  return null;
+}
 function responderEquip(intencao: string, c: Contexto): string | null {
+  if (c.tipo === 'catalogo') return responderCatalogo(intencao, c);
   if (c.tipo === 'pesquisa') return responderPesquisa(intencao, c);
   const e = S.parque.equipamento(c.id); if (!e) return null;
   const comps = S.parque.componentes(e.id), nome = `${e.nome} ${e.codigo}`;
@@ -269,7 +287,7 @@ function abrirBot(p: HTMLElement, contexto = ''): void {
   else dizer(p, null, () => PEDIDOS_INTENCAO.encontrar);
 }
 function acaoBot(p: HTMLElement, k: string): void {
-  const nome = [...ACOES_BOT, ...ACOES_EQUIP, ...ACOES_PESQ].find(([x]) => x === k)?.[1] ?? k;
+  const nome = [...ACOES_BOT, ...ACOES_EQUIP, ...ACOES_PESQ, ...ACOES_CAT].find(([x]) => x === k)?.[1] ?? k;
   gravar(K.bot, { aberto: true, intencao: k });
   if (k === 'apoio') { dizer(p, nome, () => responderV9('apoio', 'apoio')); return; }
   const ctx = contexto(); if (ctx) { const r = responderEquip(k, ctx); if (r) { gravar(K.bot, { aberto: true, intencao: '' }); dizer(p, nome, () => r); return; } }

@@ -207,6 +207,8 @@ export function iniciar(): void {
   new MutationObserver(() => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; armar(); }); }).observe(document.body, { childList: true, subtree: true });
   ['romafe:versao', 'romafe:ecra'].forEach((e) => document.addEventListener(e, () => requestAnimationFrame(armar)));
   requestAnimationFrame(armar);
+  /* voltar ao ecrã (vindo do Catálogo, da Garagem…): relê os critérios da sessão */
+  document.addEventListener('romafe:mostrado', () => requestAnimationFrame(() => { const p = vivo(); if (!p?.dataset.p9Pronto || p.querySelector<HTMLElement>('main')!.dataset.estado) return; const c = crit(); pintarExtra(p, c); desenhar(p, c, 'nada'); }));
 
   document.addEventListener('input', (ev) => { const t = ev.target as HTMLElement, p = t.closest<HTMLElement>('.portal--p9'); if (!p || !t.matches('[data-p9-q-campo]')) return; if (semAbrir) { semAbrir = false; return; } sugestoes(p); });
   document.addEventListener('focusin', (ev) => { const t = ev.target as HTMLElement, p = t.closest<HTMLElement>('.portal--p9'); if (p && t.matches('[data-p9-q-campo]')) sugestoes(p); });

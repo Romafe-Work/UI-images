@@ -141,7 +141,7 @@ async function adicionarVarios(b: HTMLButtonElement, ls: { ref: string; qtd: num
 
 /* ---------- o mapa ---------- */
 const fiosRO = new WeakMap<HTMLElement, ResizeObserver>();
-function desenharFios(tela: HTMLElement, anima: boolean): void {
+export function desenharFios(tela: HTMLElement, anima: boolean): void {
   /* posições pelos offsets (não mudam com os transform das entradas dos nós): nó → célula → tela */
   const svg = tela.querySelector<SVGSVGElement>('[data-g9-fios]')!, W = tela.scrollWidth, H = tela.scrollHeight;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', String(W)); svg.setAttribute('height', String(H));
@@ -190,6 +190,8 @@ export function iniciar(): void {
   ['romafe:versao', 'romafe:ecra'].forEach((e) => document.addEventListener(e, () => requestAnimationFrame(armar)));
   requestAnimationFrame(armar);
   /* mudar o equipamento na barra do bot abre-o aqui */
+  /* voltar ao ecrã: se outro ecrã pediu um equipamento (goparts:g9:aberto), abre-o */
+  document.addEventListener('romafe:mostrado', () => requestAnimationFrame(() => { const p = vivo(); if (!p?.dataset.g9Pronto || p.querySelector<HTMLElement>('main')!.dataset.estado) return; const a = aberto(), atual = p.querySelector<HTMLElement>('[data-g9-det]')?.dataset.g9Det; if (a && a.id !== atual && S.parque.equipamento(a.id)) void abrir(p, a.id, a.aba, a.sel); else if (!a) desenhar(p, filtros(), false); }));
   window.addEventListener('assistente:contexto', (ev) => { const p = vivo(); if (p) void abrir(p, (ev as CustomEvent<string>).detail); });
 
   let tFiltro = 0;

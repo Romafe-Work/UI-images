@@ -8,6 +8,7 @@ import { montraHtml, type EstadoMontra } from './montra';
 import { garagemPagina, garagemPaginaV2, garagemPaginaV3 } from './garagem';
 import { garagemV9Html, type EstadoG9 } from './v9/garagem-v9';
 import { pesquisaV9Html, type EstadoP9 } from './v9/pesquisa-v9';
+import { catalogoV9Html, type EstadoPaginaC9 } from './v9/catalogo-v9';
 import type { EcraGoParts } from '../ids';
 import { portal } from './base';
 import { estadosInicio, estadosCatalogo, estadosPedidos, estadosGuias, estadosFaturas, estadosDevolucoes } from './estados';
@@ -69,9 +70,12 @@ export const ecrasPortal: EcraGoParts[] = [
      comportamento/catalogo-v6.ts); a v2 (só Marcas) e as v3–v4 saíram — o código delas fica, a v5 é feita
      por cima delas */
   { id: 'catalogo', nome: '11 · Catálogo', fluxo: FLUXO, versoes: [
-    { id: 'v3', nota: 'O ciclo completo do catálogo (14 out.): Marcas → Modelos → Veículos → Grupo montagem → Referências → Detalhes e o Universal; liso, sem gradientes; o logótipo da marca voa para o cabeçalho dos Modelos, a referência para os Detalhes; o veículo fica sempre à vista; o carrinho confirma e a peça voa para ele', html: portal('catalogo', catalogoV6(), undefined, { menu: true, rodape: false }) }],
+    { id: 'v3', nota: 'O ciclo completo do catálogo (14 out.): Marcas → Modelos → Veículos → Grupo montagem → Referências → Detalhes e o Universal; liso, sem gradientes; o logótipo da marca voa para o cabeçalho dos Modelos, a referência para os Detalhes; o veículo fica sempre à vista; o carrinho confirma e a peça voa para ele', html: portal('catalogo', catalogoV6(), undefined, { menu: true, rodape: false }) },
+    /* 2 dez. (briefing V9 do Catálogo): a v3 fica disponível */
+    { id: 'v9', nota: 'Explorar o portefólio (2 dez., briefing V9): a pesquisa encontra, o catálogo explora — entrada editorial (a área que a empresa mais compra em destaque, as outras em blocos de tamanhos diferentes, marcas, soluções, novidades e o que a empresa compra; «Para a sua empresa» ou «Catálogo completo»); por família (área → família → série → produtos, com contagens e breadcrumbs), por marca, por aplicação (soluções com produtos representativos e o conjunto para o carrinho) e «Explorar catálogo» (mapa com o ramo aceso, relações técnicas, de aplicação e comerciais distinguidas); a página da família com descrição, séries, marcas, aplicações, produtos, famílias complementares e «Descubra também»; «Pesquisar nesta família» e «Comparar esta gama» abrem a Pesquisar peças V9 já filtrada; o Bot Peça a Peça com o contexto da navegação; o fundo com a quadrícula e o desenho técnico do rolamento. A organização em áreas, os textos e as soluções são de demonstração', html: portal('catalogo', catalogoV9Html(), undefined, { menu: true, rodape: false }) }],
     objetivo: 'O catálogo de peças: a pesquisa por veículo ou por referência num só sítio, e as marcas de automóveis para escolher.' },
   ...estadosCatalogo(),
+  ...estadosCatalogo9(),
   { id: 'pedidos', nome: '12 · Histórico de pedidos', fluxo: FLUXO, versoes: [
     /* 15 out. 2026: do briefing dela («Histórico de Pedidos»); uma só versão por ecrã — saíram a v2 e a v3 (o código fica) */
     /* 15 out. (tarde): o segundo briefing dela, «Order journey» — a cronologia passa a ser o ecrã; a tabela fica como alternativa */
@@ -123,6 +127,16 @@ export const ecrasPortal: EcraGoParts[] = [
 ];
 
 /** (20 out., V5) os estados do painel (10.1…). */
+/* (2 dez.) os estados do Catálogo V9 */
+function estadosCatalogo9(): EcraGoParts[] {
+  const E: [EstadoPaginaC9, string, string, string][] = [
+    ['carga', 'catalogo9-carga', '11.9 · Catálogo a carregar', 'O mosaico espera em esqueleto, com a forma dos blocos.'],
+    ['vazia', 'catalogo9-vazia', '11.10 · Categoria sem produtos', 'Uma combinação sem artigos (uma marca numa família que não tem): diz-se e leva-se à família completa.'],
+    ['erro', 'catalogo9-erro', '11.11 · Catálogo não carregou', 'Diz-se o que falhou e tenta-se de novo; a pesquisa e o bot continuam.'],
+  ];
+  return E.map(([est, id, nome, objetivo]) => ({ id: id as EcraGoParts['id'], nome, fluxo: FLUXO, estadoDe: 'catalogo' as EcraGoParts['id'], objetivo, versoes: [{ id: 'v9', nota: 'Catálogo V9 (2 dez.)', html: portal('catalogo', catalogoV9Html(est).replace('class="portal ', 'class="portal portal--estado '), undefined, { menu: true, rodape: false }) }] }));
+}
+
 /* (2 dez.) os estados da Pesquisar peças V9 */
 function estadosPesquisa9(): EcraGoParts[] {
   const E: [EstadoP9, string, string, string][] = [

@@ -131,7 +131,7 @@ export function ProductBundle(s: Servicos, b: { titulo: string; explicacao: stri
   const arts = b.refs.map((r) => s.catalogo.artigo(r)).filter((a): a is Artigo => !!a);
   if (arts.length < 2) return '';
   const papeis = b.papeis ?? arts.map((a) => a.categoria);
-  const ligacoes = arts.slice(1).map((a) => s.compat.compativeis(arts[0].ref).find((r) => r.artigo.ref === a.ref) ?? s.relacoes.compradosEmConjunto(arts[0].ref).find((r) => r.artigo.ref === a.ref));
+  const ligacoes = arts.slice(1).map((a) => s.compat.compativeis(arts[0].ref).find((r) => r.artigo.ref === a.ref) ?? s.relacoes.compradosEmConjunto(arts[0].ref).find((r) => r.artigo.ref === a.ref) ?? s.relacoes.complementos(arts[0].ref).find((r) => r.artigo.ref === a.ref));
   const total = arts.reduce((t, a) => t + (a.preco ?? 0), 0);
   const id = o.id ?? 'v9-conj';
   return `<section class="v9-conj" data-v9-conjunto aria-labelledby="${id}-t">
@@ -189,6 +189,11 @@ export const ACOES_BOT: [string, string][] = [
 export const ACOES_EQUIP: [string, string][] = [
   ['eq-pecas', 'Peças para este equipamento'], ['equivalente', 'Componente equivalente'], ['disponibilidade', 'Consultar disponibilidade'],
   ['eq-complementares', 'Componentes complementares'], ['eq-compras', 'Compras anteriores'], ['apoio', 'Pedir apoio técnico'],
+];
+/** (2 dez.) com o catálogo no contexto (Catálogo V9) */
+export const ACOES_CAT: [string, string][] = [
+  ['c-escolher', 'Ajude-me a escolher um produto desta família'], ['c-gamas', 'Qual a diferença entre estas gamas?'], ['c-complementos', 'Que componentes complementam esta montagem?'],
+  ['c-alternativas', 'Existem alternativas noutras marcas?'], ['c-equip', 'Que produtos servem o meu equipamento?'], ['apoio', 'Preciso de apoio técnico'],
 ];
 /** (2 dez.) com uma pesquisa no contexto (Pesquisar peças V9) */
 export const ACOES_PESQ: [string, string][] = [
