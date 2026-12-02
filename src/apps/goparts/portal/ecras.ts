@@ -6,6 +6,7 @@
 
 import { montraHtml, type EstadoMontra } from './montra';
 import { garagemPagina, garagemPaginaV2, garagemPaginaV3 } from './garagem';
+import { garagemV9Html, type EstadoG9 } from './v9/garagem-v9';
 import type { EcraGoParts } from '../ids';
 import { portal } from './base';
 import { estadosInicio, estadosCatalogo, estadosPedidos, estadosGuias, estadosFaturas, estadosDevolucoes } from './estados';
@@ -35,7 +36,9 @@ export const ecrasPortal: EcraGoParts[] = [
     /* 26 nov. (briefing «Premium B2B Automotive Portal»): a v2 em lista, com o veículo em uso; a v1 sai da lista (uma versão por ecrã) */
     { id: 'v2', nota: 'A garagem como lista de trabalho (26 nov.): um veículo em uso (o círculo à esquerda; por omissão o favorito) com o único botão laranja; a identidade (matrícula, nome, versão) antes da ficha do catálogo (ano, combustível, potência, cilindrada, motor) e da última pesquisa; adicionar numa barra compacta pela matrícula, ou pela marca e modelo no Catálogo; a carroçaria em traço, parada', html: portal('garagem', garagemPaginaV2(), undefined, { menu: true, rodape: false }) },
     /* 26 nov. (ela: «quero ter mesmo o efeito como se fosse mesmo uma garagem»): a v3; a v2 sai da lista */
-    { id: 'v3', nota: 'Uma garagem a sério (26 nov.): cada veículo num lugar visto de cima — chão, riscas pintadas, número do lugar, o carro em traço e a matrícula; a luz acende-se no lugar apontado; o lugar (ou «Ver peças compatíveis») abre o Grupo montagem da versão exata; a estrela põe-no no lugar 01; «…» muda o nome ou tira-o (com confirmação); o último lugar livre é onde se adiciona pela matrícula, e o carro entra de marcha-atrás', html: portal('garagem', garagemPaginaV3(), undefined, { menu: true, rodape: false }) }].filter((v) => v.id !== 'v1' && v.id !== 'v2') as EcraGoParts['versoes'] },
+    { id: 'v3', nota: 'Uma garagem a sério (26 nov.): cada veículo num lugar visto de cima — chão, riscas pintadas, número do lugar, o carro em traço e a matrícula; a luz acende-se no lugar apontado; o lugar (ou «Ver peças compatíveis») abre o Grupo montagem da versão exata; a estrela põe-no no lugar 01; «…» muda o nome ou tira-o (com confirmação); o último lugar livre é onde se adiciona pela matrícula, e o carro entra de marcha-atrás', html: portal('garagem', garagemPaginaV3(), undefined, { menu: true, rodape: false }) },
+    /* 2 dez. (briefing V9 da Garagem): a v3 fica disponível */
+    { id: 'v9', nota: 'O parque do cliente (2 dez., briefing V9): as viaturas da conta (com a garagem da v3: adicionar pela matrícula, mudar o nome, estrela) e os equipamentos industriais (dados de demonstração). Agrupar por instalação, unidade, linha, tipo ou marca; só favoritos; filtrar; grelha (cada equipamento num posto pintado), lista ou hierarquia, com transição. O detalhe abre no sítio (a fotografia passa do cartão para o painel): visão geral com os componentes por zona (sem diagramas inventados), componentes com lista de peças e encomenda de uma vez (guardar a lista), mapa de relações (associado, complementar técnico, alternativa, comprado em conjunto — fios animados, recolher grupos), histórico em linha do tempo (repetir, abrir o pedido, associar compras), recomendações por equipamento e por componente (comparar alternativas) e documentação. O Bot Peça a Peça é o do Início V9, com «A consultar: …» o equipamento escolhido', html: portal('garagem', garagemV9Html(), undefined, { menu: true, rodape: false }) }].filter((v) => v.id !== 'v1' && v.id !== 'v2') as EcraGoParts['versoes'] },
   /* 20 out. 2026 (V5, briefing «New Command Dashboard & Separate Parts Search Workspace»): o Início passa a painel da
      atividade e a pesquisa de peças vai para o seu ecrã (18 · Pesquisar peças, logo a seguir). Uma só versão por
      ecrã: a v3 (o espaço de trabalho com a pesquisa) saiu daqui — o código dela é o da Pesquisar peças. */
@@ -46,6 +49,7 @@ export const ecrasPortal: EcraGoParts[] = [
     { id: 'v9', nota: 'Plataforma B2B assistida (2 dez., briefing V9): a mesma montra da V8 (a peça 3D que o scroll desmonta, «Explorar componente», a carrinha de «Continuar de onde ficaste»), com a pesquisa ao centro da abertura — referência de artigo e de fabricante, designação, marca, categoria, equipamento e aplicação, e a lista que abre ao escrever (produtos, categorias, equipamentos, aplicações, pesquisas recentes); «Para a sua empresa», três módulos escolhidos pelo que a conta compra e consulta (os outros em «Mais para a sua empresa»; sem histórico, «Comece por aqui»); o conjunto rolamento + vedante + massa (dados de demonstração), com cada artigo à escolha e o total; recomendações sempre com a razão e a base (compras ou técnica; técnica só com evidência); e o Bot Peça a Peça no canto inferior direito — painel lateral redimensionável que não bloqueia a página, cartões de produto, minimizar e retomar. Componentes em portal/v9/, serviços por ligar em portal/v9/servicos.ts', html: portal('inicio', montraHtml('', { v9: true }), undefined, { menu: true, rodape: false }) }].filter((v) => v.id !== 'v7') as EcraGoParts['versoes'],
     objetivo: 'Perceber de relance a atividade da conta e agir: quanto se comprou e quando, onde está cada encomenda, o que pede uma ação (faturas vencidas, recolhas, devoluções), os últimos pedidos e documentos, e os atalhos para o resto do portal. Pesquisar peças é no ecrã seguinte.' },
   ...estadosPainel(),
+  ...estadosGaragem9(),
   { id: 'pesquisa', nome: '18 · Pesquisar peças', fluxo: FLUXO, versoes: [
     { id: 'v1', nota: 'A pesquisa que estava no Início (20 out., V5): «Como queres pesquisar?» — Matrícula, Veículo ou Referência, um formulário de cada vez; o veículo identificado por baixo; as opções da referência e a pesquisa avançada (catálogo, universal, informação técnica) que se abrem; e o que ajuda a pesquisar — continuar onde fiquei, a garagem, as peças frequentes, o stock por armazém e as categorias', html: portal('pesquisa', inicioV3(), undefined, { menu: true, rodape: false }) },
     /* 25 nov. (ela: «aqui no peça a peça coloca insights»): a v2 junta «Em destaque»; a v1 sai da lista (uma versão por ecrã) */
@@ -115,6 +119,16 @@ export const ecrasPortal: EcraGoParts[] = [
 ];
 
 /** (20 out., V5) os estados do painel (10.1…). */
+/* (2 dez.) os estados da Garagem V9 */
+function estadosGaragem9(): EcraGoParts[] {
+  const E: [EstadoG9, string, string, string][] = [
+    ['carga', 'garagem-carga', '09.1 · Garagem a carregar', 'Os postos esperam em esqueleto, com a forma dos cartões.'],
+    ['vazia', 'garagem-vazia', '09.2 · Garagem vazia', 'Sem viaturas nem equipamentos: adicionar pela matrícula, e ajuda para registar os equipamentos industriais.'],
+    ['erro', 'garagem-erro', '09.3 · Garagem não carregou', 'Diz-se o que falhou e tenta-se de novo; a pesquisa, o catálogo e o bot continuam.'],
+  ];
+  return E.map(([est, id, nome, objetivo]) => ({ id: id as EcraGoParts['id'], nome, fluxo: FLUXO, estadoDe: 'garagem' as EcraGoParts['id'], objetivo, versoes: [{ id: 'v9', nota: 'Garagem V9 (2 dez.)', html: portal('garagem', garagemV9Html(est).replace('class="portal ', 'class="portal portal--estado '), undefined, { menu: true, rodape: false }) }] }));
+}
+
 function estadosPainel(): EcraGoParts[] {
   /* (21 out., V10) os estados da montra (os ids são os do painel, que saiu) */
   const E: [EstadoMontra, EcraGoParts['id'], string, string][] = [

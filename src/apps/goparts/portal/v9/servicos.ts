@@ -10,7 +10,8 @@ import { REFERENCIAS, GRUPOS, equivalentes, type Referencia } from '../catalogo-
 import { PEDIDOS } from '../pedidos-dados';
 import { GARAGEM, nomeCarro } from '../inicio-espaco';
 import { recomendacoes } from '../recomendar';
-import { ARTIGOS_DEMO, RELACOES_DEMO, APLICACOES_DEMO, NOVIDADES_DEMO, FICHAS_DEMO, ORIGEM_DEMO } from './dados-demo';
+import { ARTIGOS_DEMO, RELACOES_DEMO, APLICACOES_DEMO, NOVIDADES_DEMO, FICHAS_DEMO, ORIGEM_DEMO, EQUIPAMENTOS_DEMO, COMPRAS_EQUIP_DEMO, POR_ASSOCIAR_DEMO } from './dados-demo';
+import { CHAVE_GARAGEM, modeloCurto, marcaNome, type Carro } from '../inicio-espaco';
 
 /* ---------- os tipos que os componentes conhecem ---------- */
 export interface Artigo {
@@ -21,7 +22,7 @@ export interface Artigo {
   origem: 'catalogo' | 'demo';
 }
 /** A base de uma recomendação. «tecnica» só existe com evidência (ver Recomendacao). */
-export type Base = 'conjunto' | 'compras' | 'historico' | 'tecnica' | 'alternativa' | 'aplicacao';
+export type Base = 'conjunto' | 'compras' | 'historico' | 'tecnica' | 'alternativa' | 'aplicacao' | 'associado' | 'consumivel';
 export type Recomendacao = { artigo: Artigo; base: Base; razao: string; evidencia?: string; pct?: number };
 
 export interface HistoricoCompras { maisCompradas(n: number): { artigo: Artigo; vezes: number; qtd: number; ultima: string }[]; ultimaEncomenda(): { num: string; linhas: { artigo: Artigo; qtd: number }[] } | null; temHistorico(): boolean }
@@ -32,7 +33,19 @@ export interface Stock { disponibilidade(ref: string): { porto: number; sacavem:
 export interface PrecosCliente { autorizado(): boolean; preco(ref: string): number | null }
 export interface Equipamentos { lista(): { id: string; nome: string; detalhe: string; matricula?: string }[] }
 export interface ServicoConversa { /** em produção, o serviço do bot; aqui, regras sobre os dados de cima */ ligado: false | true; origem: string }
-export interface Servicos { historico: HistoricoCompras; catalogo: CatalogoArtigos; relacoes: RelacoesProdutos; compat: CompatibilidadeTecnica; stock: Stock; precos: PrecosCliente; equipamentos: Equipamentos; conversa: ServicoConversa; aplicacoes: typeof APLICACOES_DEMO; novidades: typeof NOVIDADES_DEMO; fichas: typeof FICHAS_DEMO; origemDemo: string }
+/* ---------- (2 dez.) Garagem V9: o parque de equipamentos ---------- */
+export interface Equipamento { id: string; nome: string; codigo: string; tipo: string; marca: string; modelo: string; instalacao: string; unidade: string; linha: string; posto: string; favorito: boolean; origem: 'conta' | 'demo'; matricula?: string; carro?: Carro }
+export type Componente = { artigo: Artigo; posicao: string; qtd: number; grupo: string };
+export type Compra = { data: string; artigo?: Artigo; descricao: string; qtd: number; encomenda: string; documento?: { ecra: string; chave: string; valor: string } };
+export interface ParqueEquipamentos {
+  lista(): Equipamento[]; equipamento(id: string): Equipamento | undefined;
+  /** os componentes ASSOCIADOS ao equipamento (verificados pelo cliente ou pela Romafe); [] quando não há */
+  componentes(id: string): Componente[];
+  compras(id: string): Compra[];
+  /** compras da conta sem equipamento; associar() guarda a relação (aqui, no navegador) */
+  porAssociar(): (Compra & { chave: string })[]; associar(chave: string, equip: string): void;
+}
+export interface Servicos { parque: ParqueEquipamentos; historico: HistoricoCompras; catalogo: CatalogoArtigos; relacoes: RelacoesProdutos; compat: CompatibilidadeTecnica; stock: Stock; precos: PrecosCliente; equipamentos: Equipamentos; conversa: ServicoConversa; aplicacoes: typeof APLICACOES_DEMO; novidades: typeof NOVIDADES_DEMO; fichas: typeof FICHAS_DEMO; origemDemo: string }
 
 /* ---------- a implementação de demonstração ---------- */
 const TODAS: Referencia[] = [...REFERENCIAS, ...ARTIGOS_DEMO];
@@ -97,15 +110,53 @@ const compat: CompatibilidadeTecnica = {
   /* só as relações técnicas COM evidência */
   compativeis: (ref) => RELACOES_DEMO.filter((x) => x.de === ref && x.tipo === 'tecnica' && x.evidencia).map((x) => ({ artigo: catalogo.artigo(x.para)!, base: 'tecnica' as Base, razao: x.razao, evidencia: x.evidencia })),
   alternativas(ref) {
-    const r = REFERENCIAS.find((x) => x[2] === ref); if (!r) return [];
+    const demo = RELACOES_DEMO.filter((x) => x.de === ref && x.tipo === 'alternativa' && x.evidencia).map((x) => ({ artigo: catalogo.artigo(x.para)!, base: 'alternativa' as Base, razao: x.razao, evidencia: x.evidencia }));
+    const r = REFERENCIAS.find((x) => x[2] === ref); if (!r) return demo;
     return equivalentes(r).map((e) => ({ artigo: artigoDe(e), base: 'alternativa' as Base, razao: 'Alternativa com dimensões equivalentes: o mesmo grupo de montagem e a mesma posição no catálogo.', evidencia: `Equivalência do catálogo: ${r[1]} ${r[2]} ↔ ${e[1]} ${e[2]}` }));
   },
   /* o catálogo de exemplo não liga peças a veículos: sem dados, sem lista */
   paraEquipamento: () => [],
 };
 
+/* o parque: os equipamentos de demonstração e as viaturas da conta (as da Garagem, guardadas no navegador) */
+const CHAVE_ASSOC = 'goparts:g9:associadas';
+const lerJ = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : d; } catch { return d; } };
+const FAVS = 'goparts:g9:favoritos';
+export const favoritosG9 = () => lerJ<Record<string, boolean>>(FAVS, {});
+export function marcarFavorito(id: string, sim: boolean): void { const f = favoritosG9(); f[id] = sim; try { localStorage.setItem(FAVS, JSON.stringify(f)); } catch { /* fica na página */ } }
+const carros = () => lerJ<Carro[]>(CHAVE_GARAGEM, GARAGEM);
+const parque: ParqueEquipamentos = {
+  lista() {
+    const f = favoritosG9();
+    const ind: Equipamento[] = EQUIPAMENTOS_DEMO.map((e) => ({ ...e, favorito: f[e.id] ?? !!e.favorito, origem: 'demo' as const }));
+    const viat: Equipamento[] = carros().map((c) => ({ id: `v-${c.matricula}`, nome: nomeCarro(c), codigo: c.matricula, tipo: 'Viatura', marca: marcaNome(c.marca), modelo: modeloCurto(c.marca, c.modelo), instalacao: 'Frota da oficina', unidade: 'Oficina do Porto', linha: 'Viaturas de clientes', posto: c.nome ?? '', favorito: f[`v-${c.matricula}`] ?? !!c.favorito, origem: 'conta' as const, matricula: c.matricula, carro: c }));
+    return [...ind, ...viat];
+  },
+  equipamento: (id) => parque.lista().find((e) => e.id === id),
+  componentes(id) {
+    const e = EQUIPAMENTOS_DEMO.find((x) => x.id === id); if (!e) return [];
+    return e.componentes.map((c) => ({ artigo: catalogo.artigo(c.ref)!, posicao: c.posicao, qtd: c.qtd, grupo: c.grupo })).filter((c) => c.artigo);
+  },
+  compras(id) {
+    const out: Compra[] = [];
+    COMPRAS_EQUIP_DEMO.filter(([e]) => e === id).forEach(([, data, ref, qtd, enc]) => { const a = catalogo.artigo(ref); out.push({ data, artigo: a, descricao: a ? `${a.fabricante} ${a.ref}` : ref, qtd, encomenda: enc }); });
+    const assoc = lerJ<Record<string, string>>(CHAVE_ASSOC, {});
+    POR_ASSOCIAR_DEMO.forEach(([data, ref, qtd, enc]) => { if (assoc[`${enc}|${ref}`] !== id) return; const a = catalogo.artigo(ref); out.push({ data, artigo: a, descricao: a ? `${a.fabricante} ${a.ref}` : ref, qtd, encomenda: enc }); });
+    /* viaturas: os pedidos do protótipo com esta matrícula (dados da conta, não de demonstração) */
+    const v = parque.equipamento(id);
+    if (v?.matricula) PEDIDOS.filter((p) => p.matricula === v.matricula).forEach((p) => p.artigos.forEach(([q, , d]) => { const r = naDescricao(d); out.push({ data: `${p.percurso[0]?.[1]?.slice(0, 5) ?? ''}/${p.num.slice(1, 5)}`, artigo: r ? artigoDe(r) : undefined, descricao: d, qtd: q, encomenda: p.num, documento: { ecra: 'pedidos', chave: 'goparts:abrir-pedido', valor: p.num } }); }));
+    const k = (d: string) => d.split('/').reverse().join('');
+    return out.sort((a, b) => k(b.data).localeCompare(k(a.data)));
+  },
+  porAssociar() {
+    const assoc = lerJ<Record<string, string>>(CHAVE_ASSOC, {});
+    return POR_ASSOCIAR_DEMO.filter(([, ref, , enc]) => !assoc[`${enc}|${ref}`]).map(([data, ref, qtd, enc]) => { const a = catalogo.artigo(ref); return { chave: `${enc}|${ref}`, data, artigo: a, descricao: a ? `${a.fabricante} ${a.ref}` : ref, qtd, encomenda: enc }; });
+  },
+  associar(chave, equip) { const a = lerJ<Record<string, string>>(CHAVE_ASSOC, {}); a[chave] = equip; try { localStorage.setItem(CHAVE_ASSOC, JSON.stringify(a)); } catch { /* fica na página */ } },
+};
+
 export const servicosDemo: Servicos = {
-  historico, catalogo, relacoes, compat,
+  parque, historico, catalogo, relacoes, compat,
   stock: { disponibilidade: (ref) => { const r = porRef(ref); const p = r?.[6] ?? 0, s = r?.[7] ?? 0; return { porto: p, sacavem: s, texto: saidaTexto(p, s) }; } },
   precos: { autorizado: () => PRECOS_AUTORIZADOS, preco: (ref) => { const r = porRef(ref); return r && PRECOS_AUTORIZADOS ? liquido(r) : null; } },
   equipamentos: { lista: () => GARAGEM.map((c) => ({ id: c.id, nome: nomeCarro(c), detalhe: `${c.marca} ${c.modelo}`, matricula: c.matricula })) },

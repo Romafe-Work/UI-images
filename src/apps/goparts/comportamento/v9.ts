@@ -14,7 +14,7 @@
 import * as carrinho from './carrinho';
 import { responder } from './sugestoes';
 import { servicosDemo as S, norm, type Artigo, type Recomendacao } from '../portal/v9/servicos';
-import { AssistantProductCard, RecommendationReason, CompatibleParts, ACOES_BOT, esc, euros, L, ICONES, valida, seloDemo, imgDe } from '../portal/v9/componentes';
+import { AssistantProductCard, RecommendationReason, CompatibleParts, ACOES_BOT, ACOES_EQUIP, esc, euros, L, ICONES, valida, seloDemo, imgDe } from '../portal/v9/componentes';
 import { MAIS_PESQUISADOS } from '../portal/montra';
 import { mostrar } from '../../../comum/ecras';
 import { azulejoPeca } from '../portal/pecas-img';
@@ -23,7 +23,7 @@ const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').match
 const vivoV9 = () => document.querySelector<HTMLElement>('.ecra:not([hidden]) > .versao:not([hidden]) .portal--v9');
 const ler = <T,>(k: string, d: T, s: Storage = sessionStorage): T => { try { const v = s.getItem(k); return v ? JSON.parse(v) as T : d; } catch { return d; } };
 const gravar = (k: string, v: unknown, s: Storage = sessionStorage) => { try { s.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } };
-const K = { recentes: 'goparts:v9:pesquisas', vistos: 'goparts:v9:vistos', conversa: 'goparts:v9:conversa', bot: 'goparts:v9:bot', largura: 'goparts:v9:bot-largura', sugeridos: 'goparts:v9:sugeridos' };
+const K = { contexto: 'goparts:v9:contexto', recentes: 'goparts:v9:pesquisas', vistos: 'goparts:v9:vistos', conversa: 'goparts:v9:conversa', bot: 'goparts:v9:bot', largura: 'goparts:v9:bot-largura', sugeridos: 'goparts:v9:sugeridos' };
 
 /** Dispara os cliques que a montra já sabe tratar (data-mt-ficha, data-mt-grupo, data-pecas-matricula, data-mt-pesquisar…) */
 function clicar(portal: HTMLElement, attrs: Record<string, string>): void {
@@ -110,6 +110,27 @@ function exemplos(p: HTMLElement): void {
 /* =========================================================
    Bot Peça a Peça
    ========================================================= */
+/* (2 dez.) o contexto: o equipamento (e o componente) que a Garagem V9 tem aberto. Fica na sessão, por isso
+   acompanha a conversa de ecrã em ecrã; muda-se ou tira-se na barra do painel. */
+export type Contexto = { id: string; rotulo: string; ref?: string };
+export const contexto = () => ler<Contexto | null>(K.contexto, null);
+export function definirContexto(c: Contexto | null): void {
+  if (c) gravar(K.contexto, c); else try { sessionStorage.removeItem(K.contexto); } catch { /* nada */ }
+  const p = vivoV9(); if (p) pintarContexto(p);
+}
+function pintarContexto(p: HTMLElement): void {
+  const bar = p.querySelector<HTMLElement>('[data-v9-bot-ctx]'); if (!bar) return;
+  const c = contexto(); bar.hidden = !c;
+  const acoes = p.querySelector<HTMLElement>('[data-v9-bot-acoes]')!, lista = c ? ACOES_EQUIP : ACOES_BOT, k = lista.map(([x]) => x).join('|');
+  if (acoes.dataset.k !== k) { acoes.dataset.k = k; acoes.innerHTML = lista.map(([x, t]) => `<button type="button" data-v9-bot-acao="${x}">${t}</button>`).join(''); }
+  if (!c) return;
+  const a = c.ref ? S.catalogo.artigo(c.ref) : undefined;
+  bar.querySelector('[data-v9-ctx-t]')!.textContent = a ? `${c.rotulo} · ${a.fabricante} ${a.ref}` : c.rotulo;
+  const sel = bar.querySelector<HTMLSelectElement>('[data-v9-ctx-mudar]')!;
+  sel.innerHTML = `<option value="">Mudar…</option>${S.parque.lista().map((e) => `<option value="${esc(e.id)}"${e.id === c.id ? ' disabled' : ''}>${esc(e.codigo)} · ${esc(e.nome)}</option>`).join('')}`;
+}
+const rotuloDe = (id: string) => { const e = S.parque.equipamento(id); return e ? `${e.nome} ${e.codigo} — ${e.linha}` : id; };
+export { rotuloDe };
 type EstadoBot = { aberto: boolean; intencao: string };
 const botDe = (p: HTMLElement) => p.querySelector<HTMLElement>('[data-v9-bot]')!;
 const conversa = (p: HTMLElement) => p.querySelector<HTMLElement>('[data-v9-bot-conversa]')!;
@@ -134,8 +155,22 @@ function porMedida(t: string): Artigo[] {
   const n = m[1].replace('.', ',');
   return Object.entries(S.fichas).filter(([, f]) => Object.values(f).some((v) => v === `${n} mm`)).map(([ref]) => S.catalogo.artigo(ref)!).filter(Boolean);
 }
+function responderEquip(intencao: string, c: Contexto): string | null {
+  const e = S.parque.equipamento(c.id); if (!e) return null;
+  const comps = S.parque.componentes(e.id), nome = `${e.nome} ${e.codigo}`;
+  const alvo = c.ref ? comps.filter((x) => x.artigo.ref === c.ref) : comps;
+  const semComp = () => e.matricula ? `A ${esc(nome)} não tem componentes associados. As peças compatíveis confirmam-se no catálogo, pela versão exata. <button type="button" class="bot__ir" data-pecas-matricula="${esc(e.matricula)}">Ver peças compatíveis ›</button>` : `O ${esc(nome)} ainda não tem componentes associados. Pode associar uma compra no histórico do equipamento, ou peço apoio técnico. <button type="button" class="bot__ir" data-v9-bot-acao="apoio">Pedir apoio técnico ›</button>`;
+  if (intencao === 'eq-pecas') return comps.length ? `Os componentes associados ao <b>${esc(nome)}</b>:${cartoes(comps.map((x) => x.artigo), comps.map((x) => ({ artigo: x.artigo, base: 'associado' as const, razao: `${x.posicao} · ${x.qtd} un.` })))}` : semComp();
+  if (intencao === 'eq-complementares') { if (!comps.length) return semComp(); const ja = new Set(comps.map((x) => x.artigo.ref)), vistos = new Set<string>(); const rs = alvo.flatMap((x) => [...S.compat.compativeis(x.artigo.ref), ...S.relacoes.compradosEmConjunto(x.artigo.ref)]).filter((r) => valida(r) && !ja.has(r.artigo.ref) && !vistos.has(r.artigo.ref) && vistos.add(r.artigo.ref)); return rs.length ? `Para os componentes do <b>${esc(nome)}</b>:${cartoes(rs.map((r) => r.artigo), rs)}` : `Os componentes do ${esc(nome)} já estão todos associados; não há complementos com dados que os sustentem.`; }
+  if (intencao === 'eq-compras') { const cs = S.parque.compras(e.id); return cs.length ? `Compras associadas ao <b>${esc(nome)}</b>:<ul class="bot__recs">${cs.slice(0, 6).map((x) => `<li>${esc(x.data)} — ${x.qtd} × ${esc(x.descricao)} <small>(${esc(x.encomenda)})</small></li>`).join('')}</ul>` : `Não há compras associadas ao ${esc(nome)}. No histórico do equipamento pode associar compras da conta.`; }
+  if ((intencao === 'equivalente' || intencao === 'alternativa') && alvo.length) { const rs = alvo.flatMap((x) => S.compat.alternativas(x.artigo.ref)); return rs.length ? `Alternativas para os componentes do <b>${esc(nome)}</b>:${cartoes(rs.map((r) => r.artigo), rs)}` : `Não há equivalências registadas para os componentes do ${esc(nome)}. Não sugiro alternativas sem esse dado.`; }
+  if (intencao === 'disponibilidade' && alvo.length) return `Disponibilidade dos componentes do <b>${esc(nome)}</b>:${cartoes(alvo.map((x) => x.artigo))}`;
+  return null;
+}
 function responderV9(t: string, intencao: string): string {
   const q = t.toLowerCase(), a = refNoTexto(t);
+  const ctx = contexto();
+  if (ctx && !a && intencao) { const r = responderEquip(intencao, ctx); if (r) return r; }
   const quer = (k: string, re: RegExp) => intencao === k || re.test(q);
   if (quer('apoio', /apoio|t[eé]cnico|comercial|falar com|contact|ligar|humano|pessoa/)) return `Posso passar o pedido a quem trata da sua conta.<div class="v9-msg__apoio"><button type="button" class="btn btn--sm" data-v9-apoio="tecnico">${L(ICONES.wrench, 'btn__icone')}<span class="btn__rotulo">Apoio técnico</span></button><button type="button" class="btn btn--sm" data-v9-apoio="comercial">${L(ICONES.users, 'btn__icone')}<span class="btn__rotulo">Apoio comercial</span></button></div>`;
   if (quer('equivalente', /equival|substitu/) || quer('alternativa', /alternativ|outra marca|mais barat/)) {
@@ -183,6 +218,7 @@ function ajustarFab(p: HTMLElement): void {
 function abrirPainel(p: HTMLElement, foco = true): void {
   const b = botDe(p), painel = b.querySelector<HTMLElement>('[data-v9-bot-painel]')!;
   if (!conversa(p).children.length) conversa(p).innerHTML = BOAS_VINDAS();
+  pintarContexto(p);
   painel.hidden = false; b.dataset.estado = 'aberto';
   requestAnimationFrame(() => painel.classList.add('is-aberto'));
   ajustarFab(p); gravar(K.bot, { aberto: true, intencao: (ler<EstadoBot>(K.bot, { aberto: false, intencao: '' })).intencao });
@@ -202,9 +238,10 @@ function abrirBot(p: HTMLElement, contexto = ''): void {
   else dizer(p, null, () => PEDIDOS_INTENCAO.encontrar);
 }
 function acaoBot(p: HTMLElement, k: string): void {
-  const nome = ACOES_BOT.find(([x]) => x === k)?.[1] ?? k;
+  const nome = [...ACOES_BOT, ...ACOES_EQUIP].find(([x]) => x === k)?.[1] ?? k;
   gravar(K.bot, { aberto: true, intencao: k });
   if (k === 'apoio') { dizer(p, nome, () => responderV9('apoio', 'apoio')); return; }
+  const ctx = contexto(); if (ctx) { const r = responderEquip(k, ctx); if (r) { gravar(K.bot, { aberto: true, intencao: '' }); dizer(p, nome, () => r); return; } }
   dizer(p, nome, () => PEDIDOS_INTENCAO[k] ?? PEDIDOS_INTENCAO.encontrar);
   botDe(p).querySelector<HTMLInputElement>('[data-v9-bot-q]')!.focus({ preventScroll: true });
 }
@@ -284,6 +321,7 @@ function armar(): void {
   const guardada = ler<string>(K.conversa, ''); if (guardada) conversa(p).innerHTML = guardada.replace(/ v9-msg--nova/g, '');
   if (ler<EstadoBot>(K.bot, { aberto: false, intencao: '' }).aberto) abrirPainel(p, false); else ajustarFab(p);
   p.querySelectorAll<HTMLElement>('[data-v9-conjunto]').forEach(contasConjunto);
+  pintarContexto(p);
 }
 
 export function iniciar(): void {
@@ -324,7 +362,10 @@ export function iniciar(): void {
     const fim = () => { b.classList.remove('is-a-puxar'); h.removeEventListener('pointermove', mover); h.removeEventListener('pointerup', fim); h.removeEventListener('pointercancel', fim); };
     h.addEventListener('pointermove', mover); h.addEventListener('pointerup', fim); h.addEventListener('pointercancel', fim);
   });
-  document.addEventListener('change', (ev) => { const t = ev.target as HTMLElement; if (t.matches('[data-v9-conj-ref]')) contasConjunto(t.closest<HTMLElement>('[data-v9-conjunto]')!); });
+  document.addEventListener('change', (ev) => {
+    const t = ev.target as HTMLElement; if (t.matches('[data-v9-conj-ref]')) contasConjunto(t.closest<HTMLElement>('[data-v9-conjunto]')!);
+    if (t.matches('[data-v9-ctx-mudar]')) { const id = (t as HTMLSelectElement).value; if (!id) return; definirContexto({ id, rotulo: rotuloDe(id) }); const p = vivoV9(); if (p) dizer(p, null, () => `Agora a consultar: <b>${esc(rotuloDe(id))}</b>.`); window.dispatchEvent(new CustomEvent('assistente:contexto', { detail: id })); }
+  });
   document.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement, p = t.closest<HTMLElement>('.portal--v9'); if (!p) return;
     let b: HTMLElement | null;
@@ -336,6 +377,8 @@ export function iniciar(): void {
     if ((b = t.closest('[data-v9-bot-acao]'))) { if (botDe(p).dataset.estado !== 'aberto') abrirPainel(p); acaoBot(p, b.dataset.v9BotAcao!); return; }
     if ((b = t.closest('[data-v9-apoio]'))) { const k = b.dataset.v9Apoio!; dizer(p, k === 'tecnico' ? 'Apoio técnico' : 'Apoio comercial', () => `Pedido de ${k === 'tecnico' ? 'apoio técnico' : 'apoio comercial'} preparado, com esta conversa em anexo. <small class="v9-msg__nota">Nesta demonstração o pedido não é enviado: em produção segue para ${k === 'tecnico' ? 'a equipa técnica' : 'o comercial da sua conta'}, que responde por telefone ou email.</small>`); return; }
     if ((b = t.closest('[data-bot-ir]'))) { if (b.dataset.botChave) try { sessionStorage.setItem(b.dataset.botChave, b.dataset.botValor!); } catch { /* abre só o ecrã */ } mostrar(b.dataset.botIr!); return; }
+    if (t.closest('[data-v9-ctx-tirar]')) { definirContexto(null); dizer(p, null, () => 'Contexto retirado: respondo sobre toda a conta.'); return; }
+    if ((b = t.closest('[data-mt-ficha]')) && !t.closest('.portal--mt')) { verArtigo(b.dataset.mtFicha!); try { sessionStorage.setItem('goparts:catalogo-abrir', JSON.stringify({ tipo: 'ref', fab: b.dataset.mtFab, ref: b.dataset.mtFicha })); } catch { /* abre o catálogo */ } mostrar('catalogo'); return; }
     if ((b = t.closest('[data-v9-nudge-x]'))) { fecharNudge(b.closest<HTMLElement>('[data-v9-nudge]')!); return; }
     if ((b = t.closest('[data-v9-nudge-bot]'))) { const ref = b.dataset.v9NudgeBot!; fecharNudge(p.querySelector<HTMLElement>('[data-v9-nudge]')!); abrirPainel(p); dizer(p, `O que levo com a ${ref}?`, () => responderV9(ref, 'encontrar')); return; }
     if ((b = t.closest('[data-v9-ficha-demo]'))) { const a = S.catalogo.artigo(b.dataset.v9FichaDemo!)!; verArtigo(a.ref); abrirPainel(p); dizer(p, `Ficha da ${a.fabricante} ${a.ref}`, () => `<b>${esc(a.fabricante)} ${esc(a.ref)}</b> — ${esc(a.designacao)} ${seloDemo()}<dl class="v9-msg__ficha">${Object.entries(S.fichas[a.ref] ?? {}).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${cartoes([a])}`); return; }

@@ -65,9 +65,11 @@ const BASE: Record<Base, { grupo: 'compras' | 'tecnica'; rotulo: string; icone: 
   tecnica: { grupo: 'tecnica', rotulo: 'Compatibilidade técnica', icone: ruler },
   alternativa: { grupo: 'tecnica', rotulo: 'Alternativa a este artigo', icone: arrowLeftRight },
   aplicacao: { grupo: 'tecnica', rotulo: 'Complemento para esta aplicação', icone: wrench },
+  associado: { grupo: 'tecnica', rotulo: 'Associado a este equipamento', icone: wrench },
+  consumivel: { grupo: 'tecnica', rotulo: 'Consumível associado', icone: ruler },
 };
 /** Uma recomendação técnica sem evidência não se mostra como técnica (o briefing: «nunca sem dados que a sustentem») */
-export const valida = (r: Recomendacao) => !(r.base === 'tecnica' || r.base === 'alternativa') || !!r.evidencia;
+export const valida = (r: Recomendacao) => !(r.base === 'tecnica' || r.base === 'alternativa' || r.base === 'consumivel') || !!r.evidencia;
 export function RecommendationReason(r: Recomendacao, compacto = false, semBase = false): string {
   const b = BASE[r.base];
   return `<p class="v9-razao v9-razao--${b.grupo}">${semBase ? '' : `<span class="v9-razao__base">${L(b.icone)}${b.rotulo}</span>`}${compacto ? '' : `<span class="v9-razao__t">${esc(r.razao)}</span>`}${r.evidencia && !compacto ? `<small class="v9-razao__ev">${L(ruler)}${esc(r.evidencia)}</small>` : ''}</p>`;
@@ -183,6 +185,11 @@ export const ACOES_BOT: [string, string][] = [
   ['encontrar', 'Encontrar uma peça'], ['equivalente', 'Referência equivalente'], ['compativeis', 'Peças compatíveis'],
   ['disponibilidade', 'Consultar disponibilidade'], ['encomenda', 'Consultar uma encomenda'], ['alternativa', 'Encontrar uma alternativa'], ['apoio', 'Apoio técnico ou comercial'],
 ];
+/** (2 dez.) com um equipamento no contexto (Garagem V9), as ações rápidas passam a ser estas */
+export const ACOES_EQUIP: [string, string][] = [
+  ['eq-pecas', 'Peças para este equipamento'], ['equivalente', 'Componente equivalente'], ['disponibilidade', 'Consultar disponibilidade'],
+  ['eq-complementares', 'Componentes complementares'], ['eq-compras', 'Compras anteriores'], ['apoio', 'Pedir apoio técnico'],
+];
 export function PartsAssistant(): string {
   return `<div class="v9-bot" data-v9-bot data-estado="fechado">
     <aside class="v9-bot__painel" id="v9-bot-painel" aria-labelledby="v9-bot-t" data-v9-bot-painel hidden>
@@ -193,6 +200,9 @@ export function PartsAssistant(): string {
         <button type="button" class="v9-bot__icone" data-v9-bot-nova title="Nova conversa" aria-label="Nova conversa">${L(rotate)}</button>
         <button type="button" class="v9-bot__icone" data-v9-bot-min title="Minimizar (Esc)" aria-label="Minimizar a conversa">${L(minimize)}</button>
       </header>
+      <div class="v9-bot__ctx" data-v9-bot-ctx hidden><span class="v9-bot__ctx-t">A consultar: <b data-v9-ctx-t></b></span>
+        <label class="sr-only" for="v9-ctx-mudar">Mudar o equipamento</label><select id="v9-ctx-mudar" class="v9-bot__ctx-mudar" data-v9-ctx-mudar></select>
+        <button type="button" class="v9-bot__ctx-x" data-v9-ctx-tirar aria-label="Tirar o contexto">${L(x)}</button></div>
       <ol class="v9-bot__conversa" data-v9-bot-conversa aria-live="polite" aria-relevant="additions"></ol>
       <div class="v9-bot__acoes" data-v9-bot-acoes role="group" aria-label="O que posso fazer">${ACOES_BOT.map(([k, t]) => `<button type="button" data-v9-bot-acao="${k}">${t}</button>`).join('')}</div>
       <form class="v9-bot__form" data-v9-bot-form><label class="sr-only" for="v9-bot-q">Mensagem</label><input id="v9-bot-q" autocomplete="off" placeholder="Referência, equipamento ou pergunta" data-v9-bot-q><button type="submit" class="btn btn--acao v9-bot__enviar" aria-label="Enviar">${L(send, 'btn__icone')}<span class="btn__rotulo">Enviar</span></button></form>

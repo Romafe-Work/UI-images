@@ -28,7 +28,7 @@ export const FICHAS_DEMO: Record<string, Record<string, string>> = {
   'LGMT 2/1': { 'Consistência': 'NLGI 2', 'Uso': 'Geral, rolamentos de esferas e de rolos', 'Embalagem': '1 kg' },
 };
 
-export type Relacao = { de: string; para: string; tipo: 'tecnica' | 'conjunto'; razao: string; evidencia?: string };
+export type Relacao = { de: string; para: string; tipo: 'tecnica' | 'conjunto' | 'alternativa'; razao: string; evidencia?: string };
 export const RELACOES_DEMO: Relacao[] = [
   { de: '6206-C3', para: '30X47X7 HMS5 RG', tipo: 'tecnica', razao: 'Vedante complementar para esta montagem.', evidencia: 'Veio de 30 mm = furo do 6206 (d 30 mm)' },
   { de: '6206-C3', para: 'LGMT 2/1', tipo: 'tecnica', razao: 'O rolamento é aberto: lubrifica-se na montagem.', evidencia: 'Ficha do 6206: aberto, sem vedantes · LGMT 2: uso geral em rolamentos de esferas' },
@@ -52,3 +52,44 @@ export const CONJUNTO_DEMO = {
   explicacao: 'O 6206 aberto não traz vedação nem massa: o retentor de 30 mm fecha a tampa sobre o veio e a massa lubrifica o rolamento na montagem.',
   refs: ['6206-C3', '30X47X7 HMS5 RG', 'LGMT 2/1'],
 };
+
+/* =========================================================
+   (2 dez.) GARAGEM V9 — o parque de equipamentos do cliente. TUDO DE DEMONSTRAÇÃO.
+   As marcas dos equipamentos são inventadas (para não atribuir a um fabricante real uma montagem que não
+   verificámos); as posições dos componentes, as compras e as encomendas (EX-…) também. As viaturas da Garagem
+   NÃO estão aqui: são as da conta (inicio-espaco.ts), com os pedidos reais do protótipo.
+   ========================================================= */
+/** mais dois artigos para as relações do mapa: uma alternativa com as mesmas medidas e uma ferramenta comprada em conjunto */
+ARTIGOS_DEMO.push(
+  ['Rolamento rígido de esferas', 'NSK', '6206C3', 'Rolamento rígido de esferas, aberto, folga C3 · d 30 × D 62 × B 16 mm', 13.6, 35, 0, 40],
+  ['Ferramenta de montagem', 'SKF', 'TMFT 24', 'Kit de montagem de rolamentos: anéis e casquilhos de impacto, martelo', 189, 30, 2, 3],
+);
+FICHAS_DEMO['6206C3'] = { 'Furo (d)': '30 mm', 'Diâmetro exterior (D)': '62 mm', 'Largura (B)': '16 mm', 'Vedação': 'Aberto (sem vedantes)', 'Folga': 'C3' };
+FICHAS_DEMO['TMFT 24'] = { 'Para rolamentos com furo': '10 a 50 mm', 'Conteúdo': '24 anéis, 3 casquilhos, martelo' };
+RELACOES_DEMO.push(
+  { de: '6206-C3', para: '6206C3', tipo: 'alternativa', razao: 'Alternativa dimensionalmente equivalente.', evidencia: 'd 30 × D 62 × B 16 mm, aberto, folga C3 — as mesmas medidas da ficha' },
+  { de: '6206-C3', para: 'TMFT 24', tipo: 'conjunto', razao: 'Frequentemente comprado em conjunto com este rolamento.' },
+);
+
+export type ComponenteDemo = { ref: string; posicao: string; qtd: number; grupo: 'Rolamentos' | 'Vedação' | 'Lubrificação' | 'Transmissão' };
+export type EquipamentoDemo = { id: string; nome: string; codigo: string; tipo: string; marca: string; modelo: string; instalacao: string; unidade: string; linha: string; posto: string; favorito?: boolean; componentes: ComponenteDemo[] };
+export const EQUIPAMENTOS_DEMO: EquipamentoDemo[] = [
+  { id: 'eq-m201', nome: 'Motor elétrico', codigo: 'M-201', tipo: 'Motor elétrico', marca: 'Voltec', modelo: 'VT 112 · 4 kW', instalacao: 'Fábrica da Maia', unidade: 'Unidade 1', linha: 'Linha 02 · Transporte', posto: 'Posto 3', favorito: true,
+    componentes: [{ ref: '6206-C3', posicao: 'Lado do acoplamento', qtd: 1, grupo: 'Rolamentos' }, { ref: '30X47X7 HMS5 RG', posicao: 'Tampa do lado do acoplamento', qtd: 1, grupo: 'Vedação' }, { ref: 'LGMT 2/1', posicao: 'Lubrificação dos rolamentos', qtd: 1, grupo: 'Lubrificação' }] },
+  { id: 'eq-b12', nome: 'Bomba centrífuga', codigo: 'B-12', tipo: 'Bomba', marca: 'Hidrocent', modelo: 'HC 32-160', instalacao: 'Fábrica da Maia', unidade: 'Unidade 1', linha: 'Linha 01 · Lavagem', posto: 'Posto 1',
+    componentes: [{ ref: '6206-C3', posicao: 'Veio, dos dois lados', qtd: 2, grupo: 'Rolamentos' }, { ref: '30X47X7 HMS5 RG', posicao: 'Saída do veio', qtd: 1, grupo: 'Vedação' }] },
+  { id: 'eq-r07', nome: 'Redutor', codigo: 'R-07', tipo: 'Redutor', marca: 'Transmar', modelo: 'TR 37', instalacao: 'Fábrica da Maia', unidade: 'Unidade 1', linha: 'Linha 02 · Transporte', posto: 'Posto 4',
+    componentes: [{ ref: '30X47X7 HMS5 RG', posicao: 'Veio de entrada', qtd: 2, grupo: 'Vedação' }, { ref: 'LGMT 2/1', posicao: 'Rolamentos do veio de saída', qtd: 1, grupo: 'Lubrificação' }] },
+  { id: 'eq-t03', nome: 'Transportador de tela', codigo: 'T-03', tipo: 'Transportador', marca: 'Fabrico próprio', modelo: '6 m · tela 500 mm', instalacao: 'Fábrica da Maia', unidade: 'Unidade 1', linha: 'Linha 02 · Transporte', posto: 'Posto 5', componentes: [] },
+  { id: 'eq-c02', nome: 'Compressor de ar', codigo: 'C-02', tipo: 'Compressor', marca: 'Aeron', modelo: 'AR 7,5', instalacao: 'Armazém de Gaia', unidade: 'Armazém', linha: 'Serviços gerais', posto: 'Casa das máquinas',
+    componentes: [{ ref: '6206-C3', posicao: 'Motor do compressor', qtd: 2, grupo: 'Rolamentos' }] },
+];
+/** [equipamento, data dd/mm/aaaa, referência, quantidade, encomenda] */
+export const COMPRAS_EQUIP_DEMO: [string, string, string, number, string][] = [
+  ['eq-m201', '14/09/2023', '6206-C3', 2, 'EX-2023/0914'], ['eq-m201', '14/09/2023', 'LGMT 2/1', 1, 'EX-2023/0914'],
+  ['eq-m201', '20/01/2024', 'LGMT 2/1', 1, 'EX-2024/0120'], ['eq-m201', '12/03/2024', '6206-C3', 1, 'EX-2024/0312'],
+  ['eq-m201', '12/03/2024', '30X47X7 HMS5 RG', 1, 'EX-2024/0312'], ['eq-m201', '05/06/2024', 'LGMT 2/1', 1, 'EX-2024/0605'],
+  ['eq-b12', '02/02/2024', '6206-C3', 2, 'EX-2024/0202'], ['eq-r07', '30/11/2023', '30X47X7 HMS5 RG', 2, 'EX-2023/1130'],
+];
+/** compras da conta sem equipamento associado (o cliente pode associá-las) */
+export const POR_ASSOCIAR_DEMO: [string, string, number, string][] = [['18/06/2024', '6206-C3', 2, 'EX-2024/0618'], ['07/05/2024', 'LGMT 2/1', 1, 'EX-2024/0507']];
