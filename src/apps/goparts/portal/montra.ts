@@ -25,6 +25,7 @@ import { LISTAS } from './lista';
 import { azulejoPeca } from './pecas-img';
 import { continuarV2 } from './montra-continuar';
 import { rolamentoSvg } from '../../../comum/rolamento-svg';
+import { heroiV9, PersonalizedHome, conjuntoV9, assistenteV9 } from './v9/inicio-v9';
 import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
 import search from 'lucide-static/icons/search.svg?raw';
 import layoutGrid from 'lucide-static/icons/layout-grid.svg?raw';
@@ -48,7 +49,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const btn = (texto: string, icone: string, extra = '', cls = '') => `<button type="button" class="btn mt__btn${cls ? ` ${cls}` : ''}"${extra}>${L(icone, 'btn__icone')}<span class="btn__rotulo">${texto}</span></button>`;
 
 /* ---------- 1 + 2. A abertura e o rolamento vivo (uma só cena, presa enquanto se desce) ---------- */
-function abertura(e: EstadoMontra): string {
+function abertura(e: EstadoMontra, v9 = false): string {
   const agora = new Date();
   const emCurso = e === 'primeira' ? 0 : LINHAS_TODAS.filter((x) => x.etapa.k !== 'concluido').length;
   const urgentes = e === 'primeira' ? [] : alertasPn().filter((a) => a.grupo === 'urgente');
@@ -61,7 +62,7 @@ function abertura(e: EstadoMontra): string {
   return `<section class="mt__palco" data-mt-palco aria-labelledby="mt-t">
     <div class="mt__fixo">
       <div class="mt__texto">
-        <div class="mt__heroi" data-mt-heroi>
+        ${v9 ? heroiV9(`${saudacao(agora.getHours())}, Fernando · Conta Porto`, conta) : `        <div class="mt__heroi" data-mt-heroi>
           <p class="mt__ola">${saudacao(agora.getHours())}, Fernando · Conta Porto</p>
           <h1 class="mt__titulo" id="mt-t">A peça certa.<br><span>À primeira.</span></h1>
           <p class="mt__lead">Encontra componentes, confirma referências e encomenda com a confiança de quem conhece o teu negócio.</p>
@@ -72,7 +73,7 @@ function abertura(e: EstadoMontra): string {
             <button type="button" class="mt__atalho" data-pn-modo="2">${L(hash)}Referência</button></p>
           ${conta}
           <p class="mt__movimento"><button type="button" class="mt__anim" data-animacoes-botao aria-pressed="false"><span>Desligar animações</span></button></p>
-        </div>
+        </div>`}
         ${ids.map((ex) => EXEMPLOS_TEXTO[ex].passos.map(([t, x], i) => passo(ex, i + 1, t, x)).join('')).join('')}
         ${ids.map((ex) => { const [t, x, b, attr] = EXEMPLOS_TEXTO[ex].fim; return `<div class="mt__fim" data-mt-fim data-ex="${ex}" aria-hidden="true"><h2 class="mt__fim-t">${t}</h2><p>${x}</p>${btn(b, arrowRight, `${attr} tabindex="-1"`, 'btn--acao mt__btn--grande')}</div>`; }).join('')}
       </div>
@@ -260,9 +261,16 @@ const final = () => `<section class="mt__sec mt__final" aria-labelledby="mt-fim-
     </div>
   </section>`;
 
-export function montraHtml(e: EstadoMontra = '', opt: { cont2?: boolean; destaques?: boolean } = {}): string {
+export function montraHtml(e: EstadoMontra = '', opt: { cont2?: boolean; destaques?: boolean; v9?: boolean } = {}): string {
   const aviso = e === 'offline' ? `<p class="mt__aviso" role="status">${L(wifiOff)}<span><b>Sem ligação.</b> Os preços e o stock são os da última vez que a página carregou.</span></p>` : '';
   const sessao = e === 'sessao' ? `<div class="mt__sessao" data-por-cima role="alertdialog" aria-modal="true" aria-labelledby="mt-s-t"><div class="mt__veu"></div><div class="mt__dialogo"><span class="mt__dialogo-icone">${L(lock)}</span><h2 id="mt-s-t">A tua sessão expirou.</h2><p>Por segurança, entra outra vez. Voltas a esta página.</p><button type="button" class="btn btn--acao mt__btn" data-login>${L(logIn, 'btn__icone')}<span class="btn__rotulo">Iniciar sessão</span></button></div></div>` : '';
+  /* (2 dez.) V9: a pesquisa na abertura, «Para a sua empresa», o conjunto e o Bot Peça a Peça (portal/v9/) */
+  if (opt.v9) return `<div class="portal portal--v3 portal--v22 portal--noite portal--ini3 portal--mt portal--v9">
+  <main class="mt v9${e === 'sem-3d' ? ' is-sem-3d' : ''}" data-ex="rolamento"${e ? ` data-estado="${e}"` : ''}${e === 'sessao' ? ' inert aria-hidden="true"' : ''}>
+    ${aviso}${abertura(e, true)}${PersonalizedHome(e)}${conjuntoV9(e)}${e === 'primeira' || e === 'parcial' ? continuar(e) : continuarV2()}${final()}
+  </main>${e === 'sessao' ? '' : assistenteV9()}${sessao}
+  <p class="sr-only" role="status" aria-live="polite" data-mt-aviso></p>
+</div>`;
   return `<div class="portal portal--v3 portal--v22 portal--noite portal--ini3 portal--mt">
   <main class="mt${e === 'sem-3d' ? ' is-sem-3d' : ''}" data-ex="rolamento"${e ? ` data-estado="${e}"` : ''}${e === 'sessao' ? ' inert aria-hidden="true"' : ''}>
     ${aviso}${abertura(e)}${opt.destaques && !['primeira', 'carga'].includes(e) ? destaquesHtml() : ''}${maisPesquisados(e)}${compradas(e)}${['primeira', 'carga'].includes(e) ? '' : recomendadas(PEDIDOS)}${opt.cont2 && e !== 'primeira' && e !== 'parcial' ? continuarV2() : continuar(e)}${final()}

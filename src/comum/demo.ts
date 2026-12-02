@@ -238,7 +238,8 @@ export function iniciar(): void {
     }
   });
   document.addEventListener('keydown', (ev) => {
-    if ((ev.target as Element).closest('input, select, textarea')) return;
+    /* (2 dez.) também os controlos que usam as setas (o puxador de largura do bot da V9, deslizadores) */
+    if ((ev.target as Element).closest('input, select, textarea, [role="separator"], [role="slider"]')) return;
     if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { parar(); passo(1); }
     if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { parar(); passo(-1); }
   });

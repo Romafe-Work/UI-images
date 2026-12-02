@@ -9,6 +9,10 @@
    Integração por fazer: GET/POST/PATCH/DELETE do carrinho do Peça A Peça, e o preço/stock de cada referência.
    ========================================================= */
 import { REFERENCIAS, saida, type Referencia } from '../portal/catalogo-dados';
+import { ARTIGOS_DEMO } from '../portal/v9/dados-demo';
+/* (2 dez.) os artigos de DEMONSTRAÇÃO do Início V9 (o conjunto rolamento + vedante + massa) também entram no
+   carrinho, sem passarem a fazer parte do catálogo */
+const TODAS: Referencia[] = [...REFERENCIAS, ...ARTIGOS_DEMO];
 
 export type LinhaCarrinho = { ref: string; qtd: number };
 const CHAVE = 'goparts:carrinho:v1';
@@ -24,7 +28,7 @@ function ler(): LinhaCarrinho[] {
     const v = localStorage.getItem(CHAVE);
     if (v === null) return INICIAL.map((l) => ({ ...l }));
     const lido = JSON.parse(v) as LinhaCarrinho[];
-    return Array.isArray(lido) ? lido.filter((l) => REFERENCIAS.some((r) => r[2] === l.ref) && Number.isInteger(l.qtd) && l.qtd > 0) : [];
+    return Array.isArray(lido) ? lido.filter((l) => TODAS.some((r) => r[2] === l.ref) && Number.isInteger(l.qtd) && l.qtd > 0) : [];
   } catch { return INICIAL.map((l) => ({ ...l })); }
 }
 function gravar(): void { try { localStorage.setItem(CHAVE, JSON.stringify(linhas)); } catch { /* sem armazenamento: fica só nesta página */ } }
@@ -33,7 +37,7 @@ function avisar(m: Motivo): void { ouvintes.forEach((f) => f(m)); }
 export const ouvir = (f: (m: Motivo) => void) => { ouvintes.add(f); return () => ouvintes.delete(f); };
 export const todas = () => linhas.map((l) => ({ ...l }));
 export const unidades = () => linhas.reduce((s, l) => s + l.qtd, 0);
-export const referencia = (ref: string): Referencia | undefined => REFERENCIAS.find((r) => r[2] === ref);
+export const referencia = (ref: string): Referencia | undefined => TODAS.find((r) => r[2] === ref);
 /** O preço que a oficina paga (líquido, sem IVA): PVP × (1 − desconto). */
 export const liquido = (r: Referencia) => Math.round(r[4] * (1 - r[5] / 100) * 100) / 100;
 export const disponibilidade = (r: Referencia) => saida(r[6], r[7]);

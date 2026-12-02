@@ -128,7 +128,7 @@ const CHAVE_BOT = 'goparts:assistente:desligado';
 /* (26 nov.) ela: «no bot não quero o botão de desligar» e «ativa-o novamente»: está sempre ligado (a escolha antiga apaga-se) */
 const botDesligado = () => { try { localStorage.removeItem(CHAVE_BOT); } catch { /* nada */ } return false; };
 const ir = (ecra: string, txt: string, chave?: string, valor?: string) => `<button type="button" class="bot__ir" data-bot-ir="${ecra}"${chave ? ` data-bot-chave="${chave}" data-bot-valor="${esc(valor!)}"` : ''}>${txt} ›</button>`;
-function responder(p: string): string {
+export function responder(p: string): string {
   const q = p.toLowerCase(), n = norm(p);
   const ped = PEDIDOS.find((x) => n.includes(norm(x.num)) || (n.length >= 4 && norm(x.num).endsWith(n.replace(/\D/g, '')) && n.replace(/\D/g, '').length >= 4));
   /* (2 dez.) guias, faturas e devoluções pelo número: a mesma frase do «Resumo» do painel */
