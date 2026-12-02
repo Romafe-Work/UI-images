@@ -93,3 +93,37 @@ export const COMPRAS_EQUIP_DEMO: [string, string, string, number, string][] = [
 ];
 /** compras da conta sem equipamento associado (o cliente pode associá-las) */
 export const POR_ASSOCIAR_DEMO: [string, string, number, string][] = [['18/06/2024', '6206-C3', 2, 'EX-2024/0618'], ['07/05/2024', 'LGMT 2/1', 1, 'EX-2024/0507']];
+
+/* =========================================================
+   (2 dez.) PESQUISAR PEÇAS V9 — mais artigos com medidas na ficha, para a pesquisa técnica (DEMONSTRAÇÃO).
+   As medidas são as das séries normalizadas (6205 = 25 × 52 × 15, 6305 = 25 × 62 × 17, 6207 = 35 × 72 × 17); os
+   preços, o stock e as temperaturas dos vedantes são de exemplo. Não há fotografias reais: os desenhos são os
+   ilustrativos do portal (pecas-img.ts).
+   ========================================================= */
+ARTIGOS_DEMO.push(
+  ['Rolamento rígido de esferas', 'SKF', '6205-2RSH', 'Rolamento rígido de esferas, vedado dos dois lados · d 25 × D 52 × B 15 mm', 11.2, 40, 60, 140],
+  ['Rolamento rígido de esferas', 'FAG', '6205-C3', 'Rolamento rígido de esferas, aberto, folga C3 · d 25 × D 52 × B 15 mm', 9.8, 35, 0, 0],
+  ['Rolamento rígido de esferas', 'SKF', '6305-2Z', 'Rolamento rígido de esferas, blindado dos dois lados · d 25 × D 62 × B 17 mm', 16.4, 40, 12, 30],
+  ['Rolamento rígido de esferas', 'NSK', '6207ZZ', 'Rolamento rígido de esferas, blindado dos dois lados · d 35 × D 72 × B 17 mm', 18.9, 35, 4, 0],
+  ['Vedante radial', 'SKF', '25X52X7 HMS5 RG', 'Retentor radial para veio de 25 mm · 25 × 52 × 7 mm, NBR', 5.9, 40, 20, 40],
+  ['Vedante radial', 'SKF', '30X47X7 HMSA10 V', 'Retentor radial para veio de 30 mm · 30 × 47 × 7 mm, FKM', 14.8, 40, 3, 10],
+);
+Object.assign(FICHAS_DEMO, {
+  '6205-2RSH': { 'Furo (d)': '25 mm', 'Diâmetro exterior (D)': '52 mm', 'Largura (B)': '15 mm', 'Vedação': 'Vedado (2RS)', 'Folga': 'Normal' },
+  '6205-C3': { 'Furo (d)': '25 mm', 'Diâmetro exterior (D)': '52 mm', 'Largura (B)': '15 mm', 'Vedação': 'Aberto (sem vedantes)', 'Folga': 'C3' },
+  '6305-2Z': { 'Furo (d)': '25 mm', 'Diâmetro exterior (D)': '62 mm', 'Largura (B)': '17 mm', 'Vedação': 'Blindado (2Z)', 'Folga': 'Normal' },
+  '6207ZZ': { 'Furo (d)': '35 mm', 'Diâmetro exterior (D)': '72 mm', 'Largura (B)': '17 mm', 'Vedação': 'Blindado (2Z)', 'Folga': 'Normal' },
+  '25X52X7 HMS5 RG': { 'Veio': '25 mm', 'Alojamento': '52 mm', 'Largura': '7 mm', 'Material': 'NBR', 'Perfil': 'HMS5 (com mola, lábio contra o pó)', 'Temperatura máx.': '100 °C' },
+  '30X47X7 HMSA10 V': { 'Veio': '30 mm', 'Alojamento': '47 mm', 'Largura': '7 mm', 'Material': 'FKM', 'Perfil': 'HMSA10 (com mola, lábio contra o pó)', 'Temperatura máx.': '200 °C' },
+});
+Object.assign(FICHAS_DEMO['30X47X7 HMS5 RG'], { 'Perfil': 'HMS5 (com mola, lábio contra o pó)', 'Temperatura máx.': '100 °C' });
+RELACOES_DEMO.push(
+  { de: '6205-2RSH', para: '6205-C3', tipo: 'alternativa', razao: 'Mesmas medidas, mas aberto: confirme a vedação na montagem.', evidencia: 'd 25 × D 52 × B 15 mm — iguais; vedação diferente' },
+  { de: '6205-C3', para: '6205-2RSH', tipo: 'alternativa', razao: 'Mesmas medidas, vedado: não precisa de massa.', evidencia: 'd 25 × D 52 × B 15 mm — iguais; vedação diferente' },
+  { de: '6205-C3', para: '25X52X7 HMS5 RG', tipo: 'tecnica', razao: 'Vedante complementar para esta montagem.', evidencia: 'Veio de 25 mm = furo do 6205 (d 25 mm)' },
+  { de: '6205-C3', para: 'LGMT 2/1', tipo: 'tecnica', razao: 'O rolamento é aberto: lubrifica-se na montagem.', evidencia: 'Ficha do 6205-C3: aberto · LGMT 2: uso geral em rolamentos de esferas' },
+  { de: '30X47X7 HMS5 RG', para: '30X47X7 HMSA10 V', tipo: 'alternativa', razao: 'Mesmas medidas, em FKM: para temperaturas mais altas.', evidencia: '30 × 47 × 7 mm — iguais; material NBR (100 °C) → FKM (200 °C)' },
+  { de: '6205-2RSH', para: 'TMFT 24', tipo: 'conjunto', razao: 'Frequentemente comprado em conjunto com este rolamento.' },
+);
+/** pesquisas recentes de exemplo da conta (a pesquisa guarda as novas no navegador) */
+export const PESQUISAS_DEMO = ['6206', 'Rolamento 25x52x15', 'Vedante FKM', 'LGMT 2'];

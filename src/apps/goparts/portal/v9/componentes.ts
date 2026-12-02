@@ -190,6 +190,11 @@ export const ACOES_EQUIP: [string, string][] = [
   ['eq-pecas', 'Peças para este equipamento'], ['equivalente', 'Componente equivalente'], ['disponibilidade', 'Consultar disponibilidade'],
   ['eq-complementares', 'Componentes complementares'], ['eq-compras', 'Compras anteriores'], ['apoio', 'Pedir apoio técnico'],
 ];
+/** (2 dez.) com uma pesquisa no contexto (Pesquisar peças V9) */
+export const ACOES_PESQ: [string, string][] = [
+  ['p-encontrar', 'Ajude-me a encontrar esta peça'], ['equivalente', 'Encontrar uma referência equivalente'], ['p-diferencas', 'Explicar as diferenças entre estes artigos'],
+  ['p-alternativa', 'Encontrar uma alternativa disponível'], ['p-complementares', 'Procurar componentes complementares'], ['apoio', 'Pedir apoio técnico'],
+];
 export function PartsAssistant(): string {
   return `<div class="v9-bot" data-v9-bot data-estado="fechado">
     <aside class="v9-bot__painel" id="v9-bot-painel" aria-labelledby="v9-bot-t" data-v9-bot-painel hidden>

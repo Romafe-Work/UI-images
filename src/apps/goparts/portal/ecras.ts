@@ -7,6 +7,7 @@
 import { montraHtml, type EstadoMontra } from './montra';
 import { garagemPagina, garagemPaginaV2, garagemPaginaV3 } from './garagem';
 import { garagemV9Html, type EstadoG9 } from './v9/garagem-v9';
+import { pesquisaV9Html, type EstadoP9 } from './v9/pesquisa-v9';
 import type { EcraGoParts } from '../ids';
 import { portal } from './base';
 import { estadosInicio, estadosCatalogo, estadosPedidos, estadosGuias, estadosFaturas, estadosDevolucoes } from './estados';
@@ -50,10 +51,13 @@ export const ecrasPortal: EcraGoParts[] = [
     objetivo: 'Perceber de relance a atividade da conta e agir: quanto se comprou e quando, onde está cada encomenda, o que pede uma ação (faturas vencidas, recolhas, devoluções), os últimos pedidos e documentos, e os atalhos para o resto do portal. Pesquisar peças é no ecrã seguinte.' },
   ...estadosPainel(),
   ...estadosGaragem9(),
+  ...estadosPesquisa9(),
   { id: 'pesquisa', nome: '18 · Pesquisar peças', fluxo: FLUXO, versoes: [
     { id: 'v1', nota: 'A pesquisa que estava no Início (20 out., V5): «Como queres pesquisar?» — Matrícula, Veículo ou Referência, um formulário de cada vez; o veículo identificado por baixo; as opções da referência e a pesquisa avançada (catálogo, universal, informação técnica) que se abrem; e o que ajuda a pesquisar — continuar onde fiquei, a garagem, as peças frequentes, o stock por armazém e as categorias', html: portal('pesquisa', inicioV3(), undefined, { menu: true, rodape: false }) },
     /* 25 nov. (ela: «aqui no peça a peça coloca insights»): a v2 junta «Em destaque»; a v1 sai da lista (uma versão por ecrã) */
-    { id: 'v2', nota: 'Com «Em destaque» (25 nov.; ela: «coloca insights»): ao lado das Peças frequentes, quatro destaques contados dos pedidos e do catálogo (26 nov.: passaram ao Início — «devia estar no Início») — a família em que mais se gasta, os pedidos que ainda não saíram, a peça a acabar no Porto (sem stock em Sacavém) e a equivalente mais barata; cada um com uma ação', html: portal('pesquisa', inicioV3(''), undefined, { menu: true, rodape: false }) }].filter((v) => v.id !== 'v1') as EcraGoParts['versoes'],
+    { id: 'v2', nota: 'Com «Em destaque» (25 nov.; ela: «coloca insights»): ao lado das Peças frequentes, quatro destaques contados dos pedidos e do catálogo (26 nov.: passaram ao Início — «devia estar no Início») — a família em que mais se gasta, os pedidos que ainda não saíram, a peça a acabar no Porto (sem stock em Sacavém) e a equivalente mais barata; cada um com uma ação', html: portal('pesquisa', inicioV3(''), undefined, { menu: true, rodape: false }) },
+    /* 2 dez. (briefing V9 da Pesquisar peças): a v2 fica disponível */
+    { id: 'v9', nota: 'Descoberta e compra de componentes (2 dez., briefing V9): quatro modos (rápida, técnica, por equipamento, assistida) que guardam os critérios; a pesquisa lê frases («Rolamento 25x52x15», «vedante para altas temperaturas», «alternativa a 6205-C3», «componentes da linha 02», «que já comprei»), tolera erros de escrita e a formatação das referências, e mostra o que leu em filtros removíveis; filtros técnicos que mudam com a família (intervalos, mm ou polegadas, contagem por opção); grelha, lista e tabela técnica, com reorganização animada; detalhe rápido num painel com os complementares (nenhum escolhido); comparador com a barra de baixo e «só diferenças»; recomendações por baixo dos resultados, separadas; associar à Garagem e ver o equipamento; identificação assistida sem reconhecimento simulado; estado sem resultados com saídas; o Bot Peça a Peça com o contexto da pesquisa. Dados de demonstração assinalados', html: portal('pesquisa', pesquisaV9Html(), undefined, { menu: true, rodape: false }) }].filter((v) => v.id !== 'v1') as EcraGoParts['versoes'],
     objetivo: 'Encontrar a peça certa: identificar o veículo pela matrícula ou pelo VIN, escolhê-lo pela marca e modelo, ou pesquisar a referência (com equivalências); depois, as peças compatíveis no catálogo.' },
   /* os estados da pesquisa (18.1…), que eram os do Início v3 e do espaço de trabalho */
   ...estadosInicio(),
@@ -119,6 +123,16 @@ export const ecrasPortal: EcraGoParts[] = [
 ];
 
 /** (20 out., V5) os estados do painel (10.1…). */
+/* (2 dez.) os estados da Pesquisar peças V9 */
+function estadosPesquisa9(): EcraGoParts[] {
+  const E: [EstadoP9, string, string, string][] = [
+    ['carga', 'pesquisa-carga', '18.1 · Pesquisa a carregar', 'Os resultados esperam em esqueleto, com a forma das linhas.'],
+    ['vazio', 'pesquisa-vazia', '18.2 · Sem resultados', 'Não há o que se procura: correção da escrita, filtros a menos, referências semelhantes, por encomenda, o bot e a equipa comercial.'],
+    ['erro', 'pesquisa-erro', '18.3 · Pesquisa indisponível', 'O serviço de pesquisa não respondeu: diz-se e tenta-se de novo.'],
+  ];
+  return E.map(([est, id, nome, objetivo]) => ({ id: id as EcraGoParts['id'], nome, fluxo: FLUXO, estadoDe: 'pesquisa' as EcraGoParts['id'], objetivo, versoes: [{ id: 'v9', nota: 'Pesquisar peças V9 (2 dez.)', html: portal('pesquisa', pesquisaV9Html(est).replace('class="portal ', 'class="portal portal--estado '), undefined, { menu: true, rodape: false }) }] }));
+}
+
 /* (2 dez.) os estados da Garagem V9 */
 function estadosGaragem9(): EcraGoParts[] {
   const E: [EstadoG9, string, string, string][] = [

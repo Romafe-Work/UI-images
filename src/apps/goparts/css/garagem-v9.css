@@ -298,3 +298,5 @@
   .g9-fio.is-a-desenhar { stroke-dashoffset: 0; }
 }
 html[data-animacoes="nao"] .g9-fio.is-a-desenhar { stroke-dashoffset: 0; animation: none; }
+/* o foco vai para o título ao abrir (leitores de ecrã); sem contorno, porque não é um controlo */
+.g9-det__t:focus, .g9-det__t:focus-visible { outline: none !important; box-shadow: none !important; border-color: transparent !important; }

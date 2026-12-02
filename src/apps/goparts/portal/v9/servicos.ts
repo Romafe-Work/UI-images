@@ -26,7 +26,7 @@ export type Base = 'conjunto' | 'compras' | 'historico' | 'tecnica' | 'alternati
 export type Recomendacao = { artigo: Artigo; base: Base; razao: string; evidencia?: string; pct?: number };
 
 export interface HistoricoCompras { maisCompradas(n: number): { artigo: Artigo; vezes: number; qtd: number; ultima: string }[]; ultimaEncomenda(): { num: string; linhas: { artigo: Artigo; qtd: number }[] } | null; temHistorico(): boolean }
-export interface CatalogoArtigos { artigo(ref: string): Artigo | undefined; procurar(texto: string, n?: number): Artigo[]; categorias(): { nome: string; n: number }[]; marcas(): string[] }
+export interface CatalogoArtigos { todos(): Artigo[]; artigo(ref: string): Artigo | undefined; procurar(texto: string, n?: number): Artigo[]; categorias(): { nome: string; n: number }[]; marcas(): string[] }
 export interface RelacoesProdutos { compradosEmConjunto(ref: string): Recomendacao[]; complementos(ref: string): Recomendacao[]; comBaseNasCompras(n: number): Recomendacao[] }
 export interface CompatibilidadeTecnica { compativeis(ref: string): Recomendacao[]; alternativas(ref: string): Recomendacao[]; /** peças com compatibilidade confirmada para um equipamento; [] quando não há dados */ paraEquipamento(id: string): Recomendacao[] }
 export interface Stock { disponibilidade(ref: string): { porto: number; sacavem: number; texto: string } }
@@ -62,6 +62,7 @@ const porRef = (ref: string) => TODAS.find((r) => r[2] === ref);
 const naDescricao = (d: string) => [...TODAS].sort((a, b) => b[2].length - a[2].length).find((r) => compacto(d).includes(compacto(r[2])));
 
 const catalogo: CatalogoArtigos = {
+  todos: () => TODAS.map(artigoDe),
   artigo: (ref) => { const r = porRef(ref); return r ? artigoDe(r) : undefined; },
   procurar(texto, n = 6) {
     const q = norm(texto); if (!q) return [];

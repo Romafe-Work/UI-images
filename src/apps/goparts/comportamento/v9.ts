@@ -14,7 +14,7 @@
 import * as carrinho from './carrinho';
 import { responder } from './sugestoes';
 import { servicosDemo as S, norm, type Artigo, type Recomendacao } from '../portal/v9/servicos';
-import { AssistantProductCard, RecommendationReason, CompatibleParts, ACOES_BOT, ACOES_EQUIP, esc, euros, L, ICONES, valida, seloDemo, imgDe } from '../portal/v9/componentes';
+import { AssistantProductCard, RecommendationReason, CompatibleParts, ACOES_BOT, ACOES_EQUIP, ACOES_PESQ, esc, euros, L, ICONES, valida, seloDemo, imgDe } from '../portal/v9/componentes';
 import { MAIS_PESQUISADOS } from '../portal/montra';
 import { mostrar } from '../../../comum/ecras';
 import { azulejoPeca } from '../portal/pecas-img';
@@ -112,7 +112,7 @@ function exemplos(p: HTMLElement): void {
    ========================================================= */
 /* (2 dez.) o contexto: o equipamento (e o componente) que a Garagem V9 tem aberto. Fica na sessão, por isso
    acompanha a conversa de ecrã em ecrã; muda-se ou tira-se na barra do painel. */
-export type Contexto = { id: string; rotulo: string; ref?: string };
+export type Contexto = { id: string; rotulo: string; ref?: string; tipo?: 'equipamento' | 'pesquisa'; pesquisa?: { q: string; refs: string[]; resultados: string[]; sugestao?: string } };
 export const contexto = () => ler<Contexto | null>(K.contexto, null);
 export function definirContexto(c: Contexto | null): void {
   if (c) gravar(K.contexto, c); else try { sessionStorage.removeItem(K.contexto); } catch { /* nada */ }
@@ -121,12 +121,13 @@ export function definirContexto(c: Contexto | null): void {
 function pintarContexto(p: HTMLElement): void {
   const bar = p.querySelector<HTMLElement>('[data-v9-bot-ctx]'); if (!bar) return;
   const c = contexto(); bar.hidden = !c;
-  const acoes = p.querySelector<HTMLElement>('[data-v9-bot-acoes]')!, lista = c ? ACOES_EQUIP : ACOES_BOT, k = lista.map(([x]) => x).join('|');
+  const acoes = p.querySelector<HTMLElement>('[data-v9-bot-acoes]')!, lista = c ? (c.tipo === 'pesquisa' ? ACOES_PESQ : ACOES_EQUIP) : ACOES_BOT, k = lista.map(([x]) => x).join('|');
   if (acoes.dataset.k !== k) { acoes.dataset.k = k; acoes.innerHTML = lista.map(([x, t]) => `<button type="button" data-v9-bot-acao="${x}">${t}</button>`).join(''); }
   if (!c) return;
-  const a = c.ref ? S.catalogo.artigo(c.ref) : undefined;
+  const a = c.ref && c.tipo !== 'pesquisa' ? S.catalogo.artigo(c.ref) : undefined;
   bar.querySelector('[data-v9-ctx-t]')!.textContent = a ? `${c.rotulo} · ${a.fabricante} ${a.ref}` : c.rotulo;
   const sel = bar.querySelector<HTMLSelectElement>('[data-v9-ctx-mudar]')!;
+  sel.hidden = c.tipo === 'pesquisa';
   sel.innerHTML = `<option value="">Mudar…</option>${S.parque.lista().map((e) => `<option value="${esc(e.id)}"${e.id === c.id ? ' disabled' : ''}>${esc(e.codigo)} · ${esc(e.nome)}</option>`).join('')}`;
 }
 const rotuloDe = (id: string) => { const e = S.parque.equipamento(id); return e ? `${e.nome} ${e.codigo} — ${e.linha}` : id; };
@@ -155,7 +156,37 @@ function porMedida(t: string): Artigo[] {
   const n = m[1].replace('.', ',');
   return Object.entries(S.fichas).filter(([, f]) => Object.values(f).some((v) => v === `${n} mm`)).map(([ref]) => S.catalogo.artigo(ref)!).filter(Boolean);
 }
+function responderPesquisa(intencao: string, c: Contexto): string | null {
+  const ps = c.pesquisa; if (!ps) return null;
+  const sel = ps.refs.length ? ps.refs : ps.resultados.slice(0, 1), arts = sel.map((r) => S.catalogo.artigo(r)).filter((a): a is Artigo => !!a);
+  const nada = 'Escolha um artigo nos resultados (ou marque «Comparar») e pergunte outra vez.';
+  if (intencao === 'p-encontrar') {
+    const rs = ps.resultados.map((r) => S.catalogo.artigo(r)).filter((a): a is Artigo => !!a);
+    const apl = ps.sugestao ? `<p class="v9-msg__apl">Posso aplicar à pesquisa: <b>${esc(ps.sugestao)}</b>. <button type="button" class="bot__ir" data-p9-aplicar="${esc(ps.sugestao)}">Aplicar estes filtros ›</button></p>` : '';
+    if (rs.length) return `Para «${esc(ps.q)}» há ${rs.length} ${rs.length === 1 ? 'resultado' : 'resultados'}. Os primeiros:${cartoes(rs.slice(0, 3))}${apl}Se não é isto, diga-me as medidas (d × D × B), o material ou o equipamento onde monta.`;
+    return `Não há resultados para «${esc(ps.q)}».${apl} Diga-me as medidas (ex.: «25x52x15»), a marca ou o equipamento — ou peço identificação à equipa técnica. <button type="button" class="bot__ir" data-v9-bot-acao="apoio">Pedir apoio técnico ›</button>`;
+  }
+  if (intencao === 'equivalente' || intencao === 'p-alternativa') {
+    if (!arts.length) return nada;
+    const rs = arts.flatMap((a) => S.compat.alternativas(a.ref)).filter((r) => intencao !== 'p-alternativa' || r.artigo.porto + r.artigo.sacavem > 0);
+    return rs.length ? `${intencao === 'p-alternativa' ? 'Alternativas em stock' : 'Equivalências'} para ${arts.map((a) => `<b>${esc(a.ref)}</b>`).join(', ')}:${cartoes(rs.map((r) => r.artigo), rs)}` : `Não há ${intencao === 'p-alternativa' ? 'alternativas em stock' : 'equivalências registadas'} para ${arts.map((a) => esc(a.ref)).join(', ')}. Não sugiro uma sem esse dado.`;
+  }
+  if (intencao === 'p-diferencas') {
+    if (arts.length < 2) return 'Marque «Comparar» em dois ou mais artigos e eu explico o que muda entre eles.';
+    const campos = [...new Set(arts.flatMap((a) => Object.keys(S.fichas[a.ref] ?? {})))];
+    const dif = campos.filter((k) => new Set(arts.map((a) => S.fichas[a.ref]?.[k] ?? '—')).size > 1), iguais = campos.filter((k) => !dif.includes(k));
+    const pr = arts.map((a) => `${esc(a.ref)}: ${a.preco === null ? 'sob consulta' : euros(a.preco)}, ${a.porto ? 'sai hoje' : a.sacavem ? 'amanhã' : 'por encomenda'}`).join('; ');
+    return `${dif.length ? `O que muda:<ul class="bot__recs">${dif.map((k) => `<li><b>${esc(k)}</b> — ${arts.map((a) => `${esc(a.ref)}: ${esc(S.fichas[a.ref]?.[k] ?? '—')}`).join('; ')}</li>`).join('')}</ul>` : 'Na ficha não há diferenças registadas. '}${iguais.length ? `Igual em: ${iguais.map(esc).join(', ')}. ` : ''}Preço e prazo — ${pr}. <small class="v9-msg__nota">Não digo qual é melhor: depende da montagem.</small>`;
+  }
+  if (intencao === 'p-complementares') {
+    if (!arts.length) return nada;
+    const v = new Set<string>(); const rs = arts.flatMap((a) => [...S.compat.compativeis(a.ref), ...S.relacoes.compradosEmConjunto(a.ref)]).filter((r) => valida(r) && !v.has(r.artigo.ref) && v.add(r.artigo.ref));
+    return rs.length ? `Com ${arts.map((a) => `<b>${esc(a.ref)}</b>`).join(', ')}:${cartoes(rs.map((r) => r.artigo), rs)}` : `Não tenho complementares com dados para ${arts.map((a) => esc(a.ref)).join(', ')}.`;
+  }
+  return null;
+}
 function responderEquip(intencao: string, c: Contexto): string | null {
+  if (c.tipo === 'pesquisa') return responderPesquisa(intencao, c);
   const e = S.parque.equipamento(c.id); if (!e) return null;
   const comps = S.parque.componentes(e.id), nome = `${e.nome} ${e.codigo}`;
   const alvo = c.ref ? comps.filter((x) => x.artigo.ref === c.ref) : comps;
@@ -238,7 +269,7 @@ function abrirBot(p: HTMLElement, contexto = ''): void {
   else dizer(p, null, () => PEDIDOS_INTENCAO.encontrar);
 }
 function acaoBot(p: HTMLElement, k: string): void {
-  const nome = [...ACOES_BOT, ...ACOES_EQUIP].find(([x]) => x === k)?.[1] ?? k;
+  const nome = [...ACOES_BOT, ...ACOES_EQUIP, ...ACOES_PESQ].find(([x]) => x === k)?.[1] ?? k;
   gravar(K.bot, { aberto: true, intencao: k });
   if (k === 'apoio') { dizer(p, nome, () => responderV9('apoio', 'apoio')); return; }
   const ctx = contexto(); if (ctx) { const r = responderEquip(k, ctx); if (r) { gravar(K.bot, { aberto: true, intencao: '' }); dizer(p, nome, () => r); return; } }
@@ -347,7 +378,7 @@ export function iniciar(): void {
       if (ev.key === 'Escape') { ev.stopPropagation(); const l = p.querySelector<HTMLElement>('[data-v9-pesq-lista]')!; if (!l.hidden) { ev.preventDefault(); fecharLista(p); } else semAbrir = true; return; }
     }
     if (t.matches('[data-v9-bot-puxar]') && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) { ev.preventDefault(); const w = botDe(p).querySelector<HTMLElement>('[data-v9-bot-painel]')!.getBoundingClientRect().width; largura(p, w + (ev.key === 'ArrowLeft' ? 24 : -24)); return; }
-    if (ev.key === '/' && !t.closest('input, textarea, select, [contenteditable]')) { ev.preventDefault(); const c = p.querySelector<HTMLInputElement>('[data-v9-pesq-campo]')!; c.focus(); return; }
+    if (ev.key === '/' && !t.closest('input, textarea, select, [contenteditable]')) { const c = p.querySelector<HTMLInputElement>('[data-v9-pesq-campo], [data-p9-q-campo]'); if (c) { ev.preventDefault(); c.focus(); } return; }
     if (ev.key === 'Escape') {
       const n = p.querySelector<HTMLElement>('[data-v9-nudge]'); if (n && !n.hidden) { fecharNudge(n); return; }
       if (botDe(p).dataset.estado === 'aberto' && (t.closest('[data-v9-bot]') || !document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])'))) minimizar(p);
@@ -370,7 +401,7 @@ export function iniciar(): void {
     const t = ev.target as HTMLElement, p = t.closest<HTMLElement>('.portal--v9'); if (!p) return;
     let b: HTMLElement | null;
     if ((b = t.closest('[data-v9-op]'))) { const s = estado.get(p); s?.ops[Number(b.dataset.v9Op)]?.acao(p); return; }
-    if ((b = t.closest('[data-v9-ajuda]'))) { abrirBot(p, p.querySelector<HTMLInputElement>('[data-v9-pesq-campo]')!.value.trim()); return; }
+    if ((b = t.closest('[data-v9-ajuda]'))) { abrirBot(p, p.querySelector<HTMLInputElement>('[data-v9-pesq-campo], [data-p9-q-campo]')?.value.trim() ?? ''); return; }
     if (t.closest('[data-v9-bot-fab]')) { if (botDe(p).dataset.estado === 'aberto') minimizar(p); else { fecharNudge(p.querySelector<HTMLElement>('[data-v9-nudge]')!); abrirPainel(p); } return; }
     if (t.closest('[data-v9-bot-min]')) { minimizar(p); return; }
     if (t.closest('[data-v9-bot-nova]')) { conversa(p).innerHTML = BOAS_VINDAS(); gravar(K.bot, { aberto: true, intencao: '' }); guardar(p); botDe(p).querySelector<HTMLInputElement>('[data-v9-bot-q]')!.focus(); return; }
