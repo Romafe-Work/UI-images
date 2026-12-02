@@ -19,6 +19,8 @@ import table from 'lucide-static/icons/table-2.svg?raw';
 import arrowUpDown from 'lucide-static/icons/arrow-up-down.svg?raw';
 import searchX from 'lucide-static/icons/search-x.svg?raw';
 import rotateCcw from 'lucide-static/icons/rotate-ccw.svg?raw';
+import sparkles from 'lucide-static/icons/sparkles.svg?raw';
+import wand from 'lucide-static/icons/wand-sparkles.svg?raw';
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -50,7 +52,14 @@ export interface Registo {
   procura: string;
   /** o conteúdo do painel de detalhe */
   detalhe: string;
+  /** (2 dez.) uma frase que junta o que os outros documentos dizem deste (pedido, guia, fatura, devoluções);
+      hoje são regras sobre os dados, amanhã o ia-service — o lugar no painel é o mesmo */
+  resumoAuto?: string;
+  /** (2 dez.) os botões «Próximos passos» do painel (agilizar.ts) */
+  passos?: string;
 }
+/** (2 dez.) um ponto de atenção do cabeçalho: abre o documento */
+export interface Atencao { id: string; titulo: string; texto: string; tom: Tom }
 export interface Coluna { rotulo: string; html: (r: Registo) => string; ordenar?: (r: Registo) => string | number; num?: boolean }
 export interface Filtro { k: string; rotulo: string; opcoes: [string, string][] }
 export interface Historico {
@@ -61,6 +70,8 @@ export interface Historico {
   /** «pedido», «pedidos»; «guia», «guias» */
   um: string; varios: string;
   rotuloAbrir: string;
+  /** (2 dez.) o que pede ação agora, contado dos dados (no máximo 3 no ecrã) */
+  atencao?: Atencao[];
 }
 
 function cronologia(h: Historico): string {
@@ -107,8 +118,9 @@ export function historicoHtml(h: Historico): string {
       <div><h1 class="hx__titulo">${h.titulo}</h1><p class="hx__sub">${h.sub}</p></div>
       <dl class="hx__resumo">${h.resumo.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     </header>
+    ${atencaoHtml(h)}
     <form class="hx__barra" data-hx-filtros role="search" aria-label="Filtrar ${h.varios}" onsubmit="return false">
-      <label class="hx__campo hx__campo--procura"><span class="sr-only">${h.procura}</span>${L(search)}<input type="search" data-hx-procura placeholder="${h.procura}" autocomplete="off"></label>
+      <label class="hx__campo hx__campo--procura"><span class="sr-only">${h.procura}</span>${L(search)}<input type="search" data-hx-procura placeholder="${h.procura}" autocomplete="off" enterkeyhint="search" aria-describedby="hx-${h.chave}-perg"><span class="hx__perg-dica" hidden id="hx-${h.chave}-perg">${L(wand)}<span>Enter percebe a frase</span></span></label>
       <fieldset class="hx__periodo"><legend class="sr-only">Período</legend>
         <label class="hx__campo">${L(calendar)}<span class="sr-only">De</span><input type="date" data-hx-de aria-label="Desde"></label>
         <span aria-hidden="true">–</span>
@@ -123,9 +135,9 @@ export function historicoHtml(h: Historico): string {
     <div class="hx__ativos"><p class="hx__conta" data-hx-conta aria-live="polite">${n} ${n === 1 ? h.um : h.varios}</p><ul class="hx__chips" data-hx-chips></ul><button type="button" class="hx__limpar" data-hx-limpar hidden>${L(rotateCcw)}Limpar filtros</button></div>
     ${cronologia(h)}
     ${tabela(h)}
-    <div class="hx__vazio" data-hx-vazio hidden>${L(searchX)}<div><b>Nenhum resultado com estes filtros.</b><p>Experimente outro período ou outro estado — ou limpe os filtros para ver ${n === 1 ? `o ${h.um}` : `os ${n} ${h.varios}`}.</p><button type="button" class="btn hx__btn" data-hx-limpar>${L(rotateCcw, 'btn__icone')}<span class="btn__rotulo">Limpar filtros</span></button></div></div>
+    <div class="hx__vazio" data-hx-vazio hidden>${L(searchX)}<div><b>Nenhum resultado com estes filtros.</b><p>Experimente outro período ou outro estado — ou limpe os filtros para ver ${n === 1 ? `o ${h.um}` : `os ${n} ${h.varios}`}.</p><div class="hx__vazio-b"><button type="button" class="btn btn--acao hx__btn hx__interpretar" data-hx-interpretar hidden>${L(wand, 'btn__icone')}<span class="btn__rotulo">Transformar a frase em filtros</span></button><button type="button" class="btn hx__btn" data-hx-limpar>${L(rotateCcw, 'btn__icone')}<span class="btn__rotulo">Limpar filtros</span></button></div></div></div>
   </main>
-  ${h.registos.map((r) => `<template data-hx-detalhe="${esc(r.id)}">${r.detalhe}</template>`).join('')}
+  ${h.registos.map((r) => `<template data-hx-detalhe="${esc(r.id)}">${resumoHtml(r)}${r.detalhe}</template>`).join('')}
   <dialog class="hx__gaveta" data-hx-gaveta aria-labelledby="hx-g-t">
     <div class="hx__gaveta-caixa">
       <header class="hx__gaveta-topo"><h2 id="hx-g-t" class="hx__gaveta-t"></h2><button type="button" class="hx__fechar" data-hx-fechar aria-label="Fechar">${L(x)}</button></header>
@@ -142,3 +154,22 @@ export const pares = (ps: [string, string][]) => `<dl class="hx__pares">${ps.fil
 /** Uma ligação a outro documento: abre o outro ecrã já nesse documento (sessionStorage, como no resto do portal). */
 export const ligacao = (ecra: string, chave: string, valor: string, texto: string, icone: string) =>
   `<button type="button" class="hx__doc" data-hx-ir="${ecra}" data-hx-chave="${chave}" data-hx-valor="${esc(valor)}">${icone}<span>${texto}</span>${L(chevronRight)}</button>`;
+
+/* ---------- (2 dez. 2026) IA e processos agilizados ----------
+   Ela: «pensa na questão da IA, de processos agilizados». Três lugares comuns aos quatro ecrãs de documentos,
+   para o ia-service do Rolgest entrar sem mudar o desenho:
+   1. «Pontos de atenção» — o que pede ação agora (entrega parcial, fatura vencida, devolução por enviar);
+   2. no painel, o «Resumo» (uma frase que liga os documentos) e os «Próximos passos» (encomendar outra vez,
+      devolver, perguntar ao assistente) — cada um faz o que diz;
+   3. a pesquisa percebe frases («em entrega em Lisboa em abril»): Enter transforma-as em filtros (comportamento).
+   Hoje tudo isto são regras sobre os dados do protótipo; o ícone de faíscas marca o que a IA vai fazer. */
+function atencaoHtml(h: Historico): string {
+  const as = (h.atencao ?? []).slice(0, 3);
+  if (!as.length) return '';
+  return `<section class="hx__atencao" aria-labelledby="hx-${h.chave}-at"><h2 class="hx__atencao-t" id="hx-${h.chave}-at">${L(sparkles)}Pontos de atenção</h2>
+    <ul>${as.map((a) => `<li><button type="button" class="hx__at hx__at--${a.tom}" data-hx-abrir="${esc(a.id)}" aria-haspopup="dialog"><b>${a.titulo}</b><span>${a.texto}</span>${L(chevronRight)}</button></li>`).join('')}</ul></section>`;
+}
+function resumoHtml(r: Registo): string {
+  return (r.resumoAuto ? `<section class="hx__ia" aria-label="Resumo">${L(sparkles)}<p>${r.resumoAuto}</p></section>` : '')
+    + (r.passos ? `<section class="hx__passos-ia" aria-labelledby="hx-p-${esc(r.id)}"><h3 class="hx__sec-t" id="hx-p-${esc(r.id)}">Próximos passos</h3><div class="hx__passos-b">${r.passos}</div></section>` : '');
+}

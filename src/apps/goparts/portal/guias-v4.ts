@@ -11,7 +11,9 @@ import { historicoHtml, esc, dataCurta, selo, secao, pares, ligacao, type Estado
 import { L } from './inicio-espaco';
 import { GUIAS, base, iva, total, euros, type Guia } from './guias-dados';
 import { PEDIDOS } from './pedidos-dados';
-import { DEVOLUCOES } from './devolucoes-dados';
+import { estadoDev, NOME_ESTADO } from './devolucoes-dados';
+import { todasDevolucoes } from './devolucoes-v2';
+import { passoEncomendar, passoDevolver, passoPerguntar } from './agilizar';
 import check from 'lucide-static/icons/check.svg?raw';
 import truck from 'lucide-static/icons/truck.svg?raw';
 import undo from 'lucide-static/icons/undo-2.svg?raw';
@@ -38,7 +40,7 @@ const docFin = (g: Guia): Estado => (g.tipo === 'credito' ? { k: 'nc', nome: `No
 function detalhe(g: Guia): string {
   const e = estadoEntrega(g), p = PEDIDOS.find((x) => x.num === g.pedido);
   const partes = GUIAS.filter((x) => x.pedido === g.pedido && x.tipo === 'fatura');
-  const devs = DEVOLUCOES.filter((d) => d.origem === g.num), daDev = DEVOLUCOES.find((d) => d.credito === g.num);
+  const DEVS = todasDevolucoes(), devs = DEVS.filter((d) => d.origem === g.num), daDev = DEVS.find((d) => d.credito === g.num);
   const docs = [
     p ? ligacao('pedidos', 'goparts:abrir-pedido', g.pedido, `<b>${g.pedido}</b><small>Pedido de origem</small>`, I(clipboardList)) : '',
     ligacao('faturas', 'goparts:abrir-fatura', g.doc, `<b>${g.doc}</b><small>${g.tipo === 'credito' ? 'Nota de crédito' : 'Fatura'}</small>`, I(g.tipo === 'credito' ? receiptText : receipt)),
@@ -56,6 +58,21 @@ function detalhe(g: Guia): string {
     + `<div class="hx__acoes"><button type="button" class="btn btn--acao" data-hx-imprimir="${esc(g.num)}">${L(printer, 'btn__icone')}<span class="btn__rotulo">Imprimir ou guardar em PDF</span></button></div>`;
 }
 
+/** (2 dez.) O resumo de uma guia numa frase: junta o percurso do pedido, a fatura e as devoluções. Também é o
+    que o assistente responde quando lhe perguntam por esta guia. */
+export function resumoGuia(g: Guia): string {
+  const devs = todasDevolucoes(), p = PEDIDOS.find((x) => x.num === g.pedido && x.guia === g.num);
+  if (g.tipo === 'credito') {
+    const d = devs.find((x) => x.credito === g.num);
+    return `Guia de devolução: ${d ? `a Romafe recebeu os artigos da devolução <b>${esc(d.num)}</b> (da guia ${esc(d.origem)}) e` : 'a Romafe'} creditou <b>${euros(-total(g))}</b> na nota de crédito ${esc(g.doc)}.`;
+  }
+  const e = estadoEntrega(g), fim = p?.percurso[p.percurso.length - 1];
+  const entrega = e.k === 'entregue' ? `Entregue a ${esc(fim![1]!.split(' ')[0])}` : e.k === 'em-entrega' ? `Em entrega${fim?.[2] ? ` — ${esc(fim[2].charAt(0).toLowerCase() + fim[2].slice(1))}` : ''}` : 'Sem registo de entrega na conta';
+  const ds = devs.filter((d) => d.origem === g.num);
+  const dev = ds.length ? ` ${ds.length === 1 ? 'Tem a devolução' : 'Tem as devoluções'} ${ds.map((d) => `<b>${esc(d.num)}</b> (${NOME_ESTADO[estadoDev(d)].toLowerCase()})`).join(', ')}.` : '';
+  return `${entrega}. Faturada em ${esc(g.doc)}, <b>${euros(total(g))}</b> com IVA.${dev}`;
+}
+
 export function guiasV4(): string {
   const registos: Registo[] = GUIAS.map((g) => {
     const e = estadoEntrega(g);
@@ -68,13 +85,21 @@ export function guiasV4(): string {
       filtros: { estado: e.k, tipo: tipoGuia(g).k, destino: g.armazem },
       procura: `${g.num} ${g.pedido} ${g.doc} ${g.linhas.map((l) => l[1]).join(' ')}`,
       detalhe: detalhe(g),
+      resumoAuto: resumoGuia(g),
+      passos: g.tipo === 'fatura' ? passoEncomendar(g.linhas.map(([q, d]) => [q, d])) + passoDevolver(g.num) + passoPerguntar(`Guia ${g.num}`) : passoPerguntar(`Guia ${g.num}`),
     };
+  });
+  /* pontos de atenção: as guias ainda em entrega, com o que o percurso do pedido diz */
+  const atencao = GUIAS.filter((g) => estadoEntrega(g).k === 'em-entrega').map((g) => {
+    const p = PEDIDOS.find((x) => x.num === g.pedido)!, fim = p.percurso[p.percurso.length - 1];
+    return { id: g.num, titulo: `${esc(g.num)} · em entrega`, texto: esc([g.obs !== '—' ? g.obs : '', fim[2] ?? ''].filter(Boolean).join(' · ')), tom: 'atencao' as const };
   });
   const conta = (k: string) => registos.filter((r) => r.principal.k === k).length;
   const estados = [...new Map(registos.map((r) => [r.principal.k, r.principal.nome])).entries()];
   const h: Historico = {
     chave: 'guias', titulo: 'Guias de remessa', sub: 'Consulta documentos, acompanha entregas e acede aos pedidos associados.',
     resumo: [['Guias', registos.length], ['Entregues', conta('entregue')], ['Em entrega', conta('em-entrega')], ['Devoluções', conta('devolucao')]],
+    atencao,
     procura: 'Pesquisar guia, pedido, fatura ou artigo', um: 'guia', varios: 'guias', rotuloAbrir: 'Ver guia',
     filtros: [
       { k: 'estado', rotulo: 'Estado', opcoes: estados },

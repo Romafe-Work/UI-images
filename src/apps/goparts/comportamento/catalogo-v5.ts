@@ -15,6 +15,7 @@
      página (e ela não quer), por isso o painel desvanece e desce 6 px;
    - ordenar por Ano, kW, cv ou cc: as linhas deslizam para o sítio (220 ms).
    ========================================================= */
+import { fichaHtml as recomendacoesFicha } from '../portal/recomendar';
 import { interesseBtn } from '../portal/interesse';
 import { azulejoPeca } from '../portal/pecas-img';
 import { linhasVeiculos5, veiculosDe, REFERENCIAS, linhaReferencia, fabricantesDe, euros, fichaDe, equivalentes, type Referencia } from '../portal/catalogo-dados';
@@ -484,6 +485,7 @@ export function abrirDetalhes(main: HTMLElement, fab: string, ref: string): void
       <p class="cat5__peca-stock">${pastilha(porto + sacavem)}<span>Porto ${porto} · Sacavém ${sacavem}</span></p>${porto + sacavem ? '' : interesseBtn(ref)}
       <div class="cat5__peca-pedir">${quantidade()}<button type="button" class="btn btn--acao cat5__adicionar">${L(cart, 'btn__icone')}<span class="btn__rotulo">Adicionar ao carrinho</span></button></div>
       <button type="button" class="btn btn--ghost cat5__lista" aria-pressed="false">${L(star, 'btn__icone')}<span class="btn__rotulo">Adicionar à minha lista</span></button>
+      ${recomendacoesFicha(ref)}
     </div>`;
   const corpo = (k: string) => main.querySelector<HTMLElement>(`[data-corpo="${k}"]`)!;
   const n = (k: string, v: number | string) => { main.querySelector(`.cat5__aba[data-aba="${k}"] .cat5__aba-n`)!.textContent = String(v); };

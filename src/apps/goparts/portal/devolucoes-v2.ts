@@ -11,7 +11,8 @@
 import { historicoHtml, esc, dataCurta, selo, secao, pares, ligacao, type Estado, type Registo, type Historico } from './historico';
 import { L } from './inicio-espaco';
 import { DEVOLUCOES, estadoDev, NOME_ESTADO, type Devolucao } from './devolucoes-dados';
-import { GUIAS } from './guias-dados';
+import { GUIAS, total, euros } from './guias-dados';
+import { passoPerguntar } from './agilizar';
 import pencil from 'lucide-static/icons/pencil-line.svg?raw';
 import send from 'lucide-static/icons/send.svg?raw';
 import receiptText from 'lucide-static/icons/receipt-text.svg?raw';
@@ -81,6 +82,7 @@ function novaHtml(): string {
         <fieldset class="dvn__passo" data-dvn-passo="2" hidden><legend class="hx__sec-t">Qual é o motivo?</legend>
           <label class="dvn__rotulo" for="dvn-motivo">Motivo <small>(a Romafe lê-o; obrigatório)</small></label>
           <textarea id="dvn-motivo" class="dvn__texto" rows="4" maxlength="300" data-dvn-motivo placeholder="Ex.: peça errada, chegou danificada, não serve no veículo"></textarea>
+          <div class="dvn__motivos" role="group" aria-label="Motivos frequentes">${['Peça errada', 'Chegou danificada', 'Não serve no veículo', 'Pedida a mais'].map((m) => `<button type="button" class="dvn__motivo" data-dvn-motivo-s="${m}">${m}</button>`).join('')}</div>
           <p class="hx__aviso-l">${I(info)}<span>Os motivos não estão configurados no sistema: escreva-o como o explicaria ao balcão.</span></p>
         </fieldset>
         <section class="dvn__passo" data-dvn-passo="3" hidden aria-labelledby="dvn-r-t"><h3 class="hx__sec-t" id="dvn-r-t">Confirme antes de submeter</h3><div data-dvn-resumo></div>
@@ -91,6 +93,15 @@ function novaHtml(): string {
         <button type="submit" class="btn btn--acao dvn__seguir" data-dvn-seguir>${L(arrowRight, 'btn__icone')}<span class="btn__rotulo">Seguinte</span></button></footer>
     </form>
   </dialog>`;
+}
+
+/** (2 dez.) A devolução numa frase: onde está o processo e, se já houve crédito, quanto. */
+export function resumoDevolucao(d: Devolucao): string {
+  const e = estadoDev(d), nc = d.credito ? GUIAS.find((x) => x.num === d.credito) : undefined, n = d.linhas.reduce((s, l) => s + l[0], 0);
+  const que = `${n} ${n === 1 ? 'unidade' : 'unidades'} da guia ${esc(d.origem)} (${esc(d.obs.charAt(0).toLowerCase() + d.obs.slice(1))})`;
+  return e === 'creditada' ? `Concluída: ${que}; a Romafe creditou <b>${euros(-total(nc!))}</b> na ${esc(nc!.doc)}.`
+    : e === 'enviada' ? `Enviada a ${esc(d.enviada)}: ${que}. Falta a resposta da Romafe.`
+    : `<b>Ainda não foi enviada</b>: ${que}. Criada a ${esc(d.criada)} por ${esc(d.utilizador)}.`;
 }
 
 export function devolucoesV2(): string {
@@ -105,12 +116,15 @@ export function devolucoesV2(): string {
       filtros: { estado: e.k },
       procura: `${d.num} ${d.origem} ${g?.pedido ?? ''} ${d.obs} ${d.linhas.map((l) => l[1]).join(' ')}`,
       detalhe: detalhe(d),
+      resumoAuto: resumoDevolucao(d),
+      passos: passoPerguntar(`Devolução ${d.num}`),
     };
   });
   const conta = (k: string) => registos.filter((r) => r.principal.k === k).length;
   const h: Historico = {
     chave: 'devolucoes', titulo: 'Devoluções', sub: 'Acompanha os teus pedidos de devolução e consulta o estado de cada processo.',
     resumo: [['Devoluções', registos.length], ['Por enviar', conta('rascunho')], ['Enviadas', conta('enviada')], ['Creditadas', conta('creditada')]],
+    atencao: devs.filter((d) => estadoDev(d) === 'rascunho').map((d) => ({ id: d.num, titulo: `${esc(d.num)} · por enviar`, texto: `Criada a ${esc(d.criada)} · ${esc(d.obs)}`, tom: 'atencao' as const })),
     procura: 'Pesquisar devolução, guia, pedido ou artigo', um: 'devolução', varios: 'devoluções', rotuloAbrir: 'Ver detalhes',
     filtros: [{ k: 'estado', rotulo: 'Estado', opcoes: [['rascunho', 'Por enviar'], ['enviada', 'Enviada'], ['creditada', 'Creditada']] }],
     colunas: [

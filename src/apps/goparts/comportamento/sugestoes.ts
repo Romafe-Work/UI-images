@@ -14,7 +14,12 @@ import { PEDIDOS } from '../portal/pedidos-dados';
 import { FATURAS } from '../portal/faturas-dados';
 import { total } from '../portal/guias-dados';
 import { DEVOLUCOES, estadoDev, NOME_ESTADO } from '../portal/devolucoes-dados';
-import { estadoEncomenda } from '../portal/pedidos-v6';
+import { estadoEncomenda, resumoPedido } from '../portal/pedidos-v6';
+import { GUIAS } from '../portal/guias-dados';
+import { resumoGuia } from '../portal/guias-v4';
+import { recomendacoes, nomeCurto } from '../portal/recomendar';
+import { resumoFatura } from '../portal/faturas-v3';
+import { resumoDevolucao, todasDevolucoes } from '../portal/devolucoes-v2';
 
 const $ = <T extends HTMLElement = HTMLElement>(r: ParentNode, s: string) => r.querySelector<T>(s);
 const vivo = (k: string) => document.querySelector<HTMLElement>(`.ecra:not([hidden]) > .versao:not([hidden]) main[data-sg="${k}"]`);
@@ -119,8 +124,20 @@ const ir = (ecra: string, txt: string, chave?: string, valor?: string) => `<butt
 function responder(p: string): string {
   const q = p.toLowerCase(), n = norm(p);
   const ped = PEDIDOS.find((x) => n.includes(norm(x.num)) || (n.length >= 4 && norm(x.num).endsWith(n.replace(/\D/g, '')) && n.replace(/\D/g, '').length >= 4));
-  if (ped) { const e = estadoEncomenda(ped); return `O pedido <b>${ped.num}</b> está <b>${e.nome.toLowerCase()}</b>.${ped.guia ? ` Saiu na guia ${ped.guia}.` : ''} ${ir('pedidos', 'Abrir o pedido', 'goparts:abrir-pedido', ped.num)}`; }
+  /* (2 dez.) guias, faturas e devoluções pelo número: a mesma frase do «Resumo» do painel */
+  const gu = GUIAS.find((x) => n.includes(norm(x.num)));
+  if (gu) return `<b>${gu.num}</b>: ${resumoGuia(gu)} ${ir('guias', 'Abrir a guia', 'goparts:abrir-guia', gu.num)}`;
+  const fa = FATURAS.find((x) => n.includes(norm(x.num)));
+  if (fa) return `<b>${fa.num}</b>: ${resumoFatura(fa)} ${ir('faturas', 'Abrir o documento', 'goparts:abrir-fatura', fa.num)}`;
+  const dv = todasDevolucoes().find((x) => n.includes(norm(x.num)));
+  if (dv) return `<b>${dv.num}</b>: ${resumoDevolucao(dv)} ${ir('devolucoes', 'Abrir a devolução', 'goparts:abrir-devolucao', dv.num)}`;
+  if (ped) return `<b>${ped.num}</b>: ${resumoPedido(ped)} ${ir('pedidos', 'Abrir o pedido', 'goparts:abrir-pedido', ped.num)}`;
   const ref = REFERENCIAS.find((r) => n.includes(norm(r[2])));
+  /* (2 dez.) «o que levo com…», «vai junto», «recomendas», «também compram» */
+  if (ref && /levo|leva|junto|junta|recomend|sugest|tambem|também|compram|complet/.test(q)) {
+    const rs = recomendacoes(ref[2]);
+    return rs.length ? `Com a <b>${ref[1]} ${ref[2]}</b>:<ul class="bot__recs">${rs.map((x) => `<li><b>${nomeCurto(x.r)}</b> — ${esc(x.porque)} <button type="button" class="bot__ir" data-rec-adicionar="${esc(x.r[2])}" data-rec-origem="bot">Adicionar ›</button></li>`).join('')}</ul>` : `Não tenho recomendações para a ${ref[1]} ${ref[2]}.`;
+  }
   if (ref && /equival|alternativ|mais barat|outra marca/.test(q)) { const eq = equivalentes(ref); return eq.length ? `Equivalentes de ${ref[1]} ${ref[2]}: ${eq.map((e) => `<b>${e[1]} ${e[2]}</b> (${euros(liquido(e))}, ${saida(e[6], e[7]).toLowerCase()})`).join('; ')}. ${ir('comparador', 'Comparar')}` : `O catálogo não tem equivalentes de ${ref[1]} ${ref[2]}.`; }
   if (ref) return `<b>${ref[1]} ${ref[2]}</b> — ${ref[3]}: ${euros(liquido(ref))} para a sua conta; ${ref[6] + ref[7] ? `${ref[6]} no Porto e ${ref[7]} em Sacavém (${saida(ref[6], ref[7]).toLowerCase()})` : 'sem stock (por encomenda, 3 a 5 dias)'}. ${ref[6] + ref[7] ? '' : ir('alertas', 'Criar um alerta')}`;
   if (/fatura|pagar|vencid|dívida|divida|em aberto/.test(q)) { const ab = FATURAS.filter((f) => f.pagamento === 'aberto' || f.pagamento === 'vencida'), v = ab.filter((f) => f.pagamento === 'vencida'); return `Tem <b>${ab.length}</b> ${ab.length === 1 ? 'fatura' : 'faturas'} por pagar (${euros(ab.reduce((s, f) => s + total(f.guia), 0))}), ${v.length ? `das quais ${v.map((f) => `<b>${f.num}</b>`).join(', ')} vencida${v.length > 1 ? 's' : ''}` : 'nenhuma vencida'}. ${ir('faturas', 'Ver as faturas')}`; }
@@ -140,7 +157,7 @@ function montarBot(): void {
     <section class="bot__painel" id="bot-painel" role="dialog" aria-labelledby="bot-t" hidden>
       <header class="bot__topo"><h2 id="bot-t">Assistente <small>sugestão</small></h2><button type="button" class="bot__acao" data-bot-fechar aria-label="Fechar">×</button></header>
       <ol class="bot__conversa" data-bot-conversa aria-live="polite"><li class="bot__msg">Olá! Respondo com os dados da sua conta: pedidos, faturas, stock, equivalentes, devoluções e garagem. Não invento — o que não sei, digo.</li></ol>
-      <div class="bot__sugestoes">${['Onde está o P2024/001233?', 'Faturas por pagar', 'Equivalentes VKBA 6556', 'Stock 538 0001 10'].map((s) => `<button type="button" data-bot-perg="${s}">${s}</button>`).join('')}</div>
+      <div class="bot__sugestoes">${['Onde está o P2024/001233?', 'O que levo com o VKMC 01250-2?', 'Faturas por pagar', 'Equivalentes VKBA 6556'].map((s) => `<button type="button" data-bot-perg="${s}">${s}</button>`).join('')}</div>
       <form class="bot__form" data-bot-form><label class="sr-only" for="bot-q">Pergunta</label><input id="bot-q" autocomplete="off" placeholder="Escreva a sua pergunta"><button type="submit" class="btn btn--acao">Enviar</button></form>
     </section>`;
   document.body.append(bot);
@@ -192,6 +209,13 @@ export function iniciar(): void {
     if (t.closest('[data-bot-fechar]')) { painel.hidden = true; abrir.setAttribute('aria-expanded', 'false'); abrir.focus(); return; }
     if ((b = t.closest('[data-bot-perg]'))) { perguntar(b.dataset.botPerg!); return; }
     if ((b = t.closest('[data-bot-ir]'))) { if (b.dataset.botChave) try { sessionStorage.setItem(b.dataset.botChave, b.dataset.botValor!); } catch { /* nada */ } painel.hidden = true; mostrar(b.dataset.botIr!); }
+  });
+  /* (2 dez.) «Perguntar ao assistente» nos painéis dos documentos: abre o painel e faz a pergunta */
+  window.addEventListener('assistente:perguntar', (ev) => {
+    montarBot(); const bot = document.querySelector<HTMLElement>('.bot'); if (!bot) return;
+    const painel = bot.querySelector<HTMLElement>('.bot__painel')!; painel.hidden = false;
+    bot.querySelector('[data-bot-abrir]')!.setAttribute('aria-expanded', 'true');
+    perguntar((ev as CustomEvent<string>).detail); bot.querySelector<HTMLInputElement>('#bot-q')!.focus();
   });
   document.addEventListener('submit', (ev) => { const f = (ev.target as HTMLElement).closest('[data-bot-form]'); if (!f) return; ev.preventDefault(); const i = f.querySelector<HTMLInputElement>('input')!; perguntar(i.value); i.value = ''; });
   document.addEventListener('keydown', (ev) => { if (ev.key !== 'Escape') return; const p = document.querySelector<HTMLElement>('.bot__painel:not([hidden])'); if (p) { p.hidden = true; document.querySelector<HTMLElement>('[data-bot-abrir]')?.focus(); } });

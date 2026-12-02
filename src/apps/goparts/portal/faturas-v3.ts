@@ -13,6 +13,7 @@ import { FATURAS, type Fatura } from './faturas-dados';
 import { base, iva, total, euros } from './guias-dados';
 import { PEDIDOS } from './pedidos-dados';
 import { DEVOLUCOES } from './devolucoes-dados';
+import { passoPerguntar } from './agilizar';
 import check from 'lucide-static/icons/check.svg?raw';
 import clock from 'lucide-static/icons/clock.svg?raw';
 import alert from 'lucide-static/icons/circle-alert.svg?raw';
@@ -55,6 +56,15 @@ function detalhe(f: Fatura): string {
     + `<div class="hx__acoes"><button type="button" class="btn btn--acao" data-hx-imprimir="${esc(f.num)}">${L(printer, 'btn__icone')}<span class="btn__rotulo">Imprimir ou guardar em PDF</span></button></div>`;
 }
 
+/** (2 dez.) A fatura numa frase: o pagamento, o que paga e o que foi creditado sobre ela. */
+export function resumoFatura(f: Fatura): string {
+  const g = f.guia;
+  if (g.tipo === 'credito') return `Nota de crédito de <b>${euros(-total(g))}</b> (pedido ${esc(g.pedido)}): ${g.obs && g.obs !== '—' ? esc(g.obs.charAt(0).toLowerCase() + g.obs.slice(1)) : 'devolução creditada'}. Desconta nas próximas faturas.`;
+  const ncs = FATURAS.filter((x) => x.guia.tipo === 'credito' && x.guia.pedido === g.pedido);
+  const pg = f.pagamento === 'paga' ? `Paga${f.pagaEm ? ` a ${esc(f.pagaEm)}` : ''}` : f.pagamento === 'vencida' ? `<b>Vencida desde ${esc(f.vencimento)}</b> — ${euros(total(g))} por pagar` : `Em aberto: <b>${euros(total(g))}</b> até ${esc(f.vencimento)}`;
+  return `${pg}. Fatura a guia ${esc(g.num)} do pedido ${esc(g.pedido)}${ncs.length ? `; o pedido tem ${ncs.length === 1 ? 'a nota de crédito' : 'as notas de crédito'} ${ncs.map((x) => `${esc(x.num)} (${euros(total(x.guia))})`).join(', ')}` : ''}.`;
+}
+
 export function faturasV3(): string {
   const registos: Registo[] = FATURAS.map((f) => {
     const g = f.guia, pg = pagamento(f), tp = tipo(f);
@@ -67,6 +77,8 @@ export function faturasV3(): string {
       filtros: { tipo: tp.k, pagamento: pg.k },
       procura: `${f.num} ${g.pedido} ${g.num} ${g.linhas.map((l) => l[1]).join(' ')}`,
       detalhe: detalhe(f),
+      resumoAuto: resumoFatura(f),
+      passos: passoPerguntar(`${g.tipo === 'credito' ? 'Nota de crédito' : 'Fatura'} ${f.num}`),
     };
   });
   const ft = FATURAS.filter((f) => f.guia.tipo === 'fatura'), nc = FATURAS.filter((f) => f.guia.tipo === 'credito');
@@ -75,6 +87,8 @@ export function faturasV3(): string {
   const h: Historico = {
     chave: 'faturas', titulo: 'Faturas', sub: 'Consulta os teus documentos de faturação, valores e movimentos associados.',
     resumo: [['Documentos', FATURAS.length], ['Faturado', euros(soma(ft))], ['Em aberto', euros(soma(emAberto))], ['Dos quais vencido', euros(soma(vencidas))], ['Créditos', euros(soma(nc))]],
+    /* pontos de atenção: primeiro as vencidas, depois as em aberto */
+    atencao: [...vencidas, ...emAberto.filter((f) => f.pagamento === 'aberto')].map((f) => ({ id: f.num, titulo: `${esc(f.num)} · ${f.pagamento === 'vencida' ? 'vencida' : 'em aberto'}`, texto: `${euros(total(f.guia))} · ${f.pagamento === 'vencida' ? 'venceu' : 'vence'} a ${esc(f.vencimento)}`, tom: f.pagamento === 'vencida' ? 'erro' as const : 'atencao' as const })),
     procura: 'Pesquisar documento, pedido, guia ou artigo', um: 'documento', varios: 'documentos', rotuloAbrir: 'Ver documento',
     filtros: [
       { k: 'tipo', rotulo: 'Tipo', opcoes: [['ft', 'Fatura'], ['nc', 'Nota de crédito']] },

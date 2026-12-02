@@ -10,6 +10,7 @@ import { historicoHtml, esc, dataCurta, selo, secao, pares, ligacao, type Estado
 import { L } from './inicio-espaco';
 import { LINHAS, PEDIDOS, euros, type Pedido, type LinhaPedido } from './pedidos-dados';
 import { DEVOLUCOES } from './devolucoes-dados';
+import { passoEncomendar, passoPerguntar } from './agilizar';
 import check from 'lucide-static/icons/check.svg?raw';
 import truck from 'lucide-static/icons/truck.svg?raw';
 import packageCheck from 'lucide-static/icons/package-check.svg?raw';
@@ -58,6 +59,16 @@ function detalhe(p: Pedido, l: LinhaPedido): string {
     + secao('Documentos', docs ? `<div class="hx__docs">${docs}</div>` : '<p class="hx__semdados">Ainda sem guia nem fatura: o pedido não saiu do armazém.</p>');
 }
 
+/** (2 dez.) O pedido numa frase: o que já foi servido, o que falta e o próximo passo do percurso. */
+export function resumoPedido(p: Pedido): string {
+  const e = estadoEncomenda(p), q = p.artigos.reduce((s, a) => s + a[0], 0), sv = p.artigos.reduce((s, a) => s + a[1], 0);
+  const falta = p.artigos.filter((a) => a[1] < a[0]), prox = p.percurso.find((s) => !s[1]);
+  const notas = p.percurso.map((s) => s[2]).filter((t): t is string => !!t && !/^Guia /.test(t));
+  const servido = sv === q ? `Servidas as ${q} unidades` : sv ? `Servidas ${sv} de ${q} unidades (faltam ${falta.map((a) => `${a[0] - a[1]} × ${esc(a[2])}`).join(', ')})` : `Nenhuma das ${q} unidades saiu ainda`;
+  const fim = e.k === 'concluido' ? `${p.guia ? ` Guia ${esc(p.guia)}` : ''}${p.fatura ? `, fatura ${esc(p.fatura)}` : ''}.` : prox ? ` Segue-se: ${esc(prox[0].toLowerCase())}${notas.length ? ` — ${esc(notas[notas.length - 1].charAt(0).toLowerCase() + notas[notas.length - 1].slice(1))}` : ''}.` : '';
+  return `<b>${esc(e.nome)}</b>. ${servido}.${fim}`;
+}
+
 export function pedidosV6(): string {
   const registos: Registo[] = LINHAS.map((l) => {
     const p = PEDIDOS.find((x) => x.num === l.num)!, e = estadoEncomenda(p), pr = processamento(l), m = modalidade(l), n = p.artigos.length;
@@ -70,13 +81,21 @@ export function pedidosV6(): string {
       filtros: { estado: e.k, proc: pr.k, modo: m.k },
       procura: `${p.num} ${p.guia ?? ''} ${p.fatura ?? ''} ${p.artigos.map((a) => a[2]).join(' ')}`,
       detalhe: detalhe(p, l),
+      resumoAuto: resumoPedido(p),
+      passos: passoEncomendar(p.artigos.map((a) => [a[0], a[2]])) + passoPerguntar(`Pedido ${p.num}`),
     };
+  });
+  /* pontos de atenção: os pedidos em curso com o que falta (artigos por servir, levantar, confirmar o stock) */
+  const atencao = registos.filter((r) => r.principal.k !== 'concluido').map((r) => {
+    const p = PEDIDOS.find((x) => x.num === r.id)!, falta = p.artigos.filter((a) => a[1] < a[0] && a[1] > 0), nota = p.percurso.map((s) => s[2]).filter((t) => t && !/^Guia /.test(t)).pop();
+    return { id: p.num, titulo: `${esc(p.num)} · ${esc(r.principal.nome.toLowerCase())}`, texto: esc(falta.length ? `${falta.map((a) => `${a[0] - a[1]} × ${a[2]}`).join(', ')} por servir${nota ? ` · ${nota}` : ''}` : nota ?? ''), tom: 'atencao' as const };
   });
   const emCurso = registos.filter((r) => r.principal.k !== 'concluido').length;
   const estados = [...new Map(registos.map((r) => [r.principal.k, r.principal.nome])).entries()];
   const h: Historico = {
     chave: 'pedidos', titulo: 'Os meus pedidos', sub: 'Consulta o histórico, acompanha o estado e acede aos detalhes das tuas encomendas.',
     resumo: [['Pedidos', registos.length], ['Em curso', emCurso], ['Concluídos', registos.length - emCurso]],
+    atencao,
     procura: 'Pesquisar pelo n.º do pedido, guia, fatura ou artigo', um: 'pedido', varios: 'pedidos', rotuloAbrir: 'Ver detalhes',
     filtros: [
       { k: 'estado', rotulo: 'Estado', opcoes: estados },

@@ -8,6 +8,7 @@
    nesse documento (as chaves de sessionStorage de sempre: goparts:abrir-pedido, -guia, -fatura).
    ========================================================= */
 import { mostrar } from '../../../comum/ecras';
+import * as carrinho from './carrinho';
 
 const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = <T extends Element = HTMLElement>(r: ParentNode, s: string) => Array.from(r.querySelectorAll<T>(s));
@@ -23,7 +24,8 @@ function filtrar(main: HTMLElement): void {
   const q = f.querySelector<HTMLInputElement>('[data-hx-procura]')!.value.trim().toLowerCase();
   const de = f.querySelector<HTMLInputElement>('[data-hx-de]')!.value, ate = f.querySelector<HTMLInputElement>('[data-hx-ate]')!.value;
   const sels = $$<HTMLSelectElement>(f, 'select[data-hx-filtro]').filter((s) => s.value);
-  const passa = (el: HTMLElement) => (!q || (el.dataset.procura ?? '').includes(q))
+  const palavras = q.split(/\s+/).filter(Boolean);
+  const passa = (el: HTMLElement) => palavras.every((w) => (el.dataset.procura ?? '').includes(w))
     && (!de || (el.dataset.data ?? '') >= de) && (!ate || (el.dataset.data ?? '') <= ate)
     && sels.every((s) => (el.getAttribute(`data-f-${s.dataset.hxFiltro}`) ?? '').split(' ').includes(s.value));
   let n = 0;
@@ -38,6 +40,55 @@ function filtrar(main: HTMLElement): void {
   main.querySelector<HTMLElement>('[data-hx-crono]')!.classList.toggle('is-vazio', !n);
   main.querySelector<HTMLElement>('[data-hx-tabela]')!.classList.toggle('is-vazio', !n);
   chips(main, q, de, ate, sels);
+  /* (2 dez.) uma frase sem resultados: oferece transformá-la em filtros, se houver o que perceber nela */
+  const ib = main.querySelector<HTMLElement>('[data-hx-interpretar]'); if (ib) ib.hidden = !(n === 0 && q.includes(' ') && perceber(main, q, false));
+  const dica = main.querySelector<HTMLElement>('.hx__perg-dica'); if (dica) dica.hidden = !(q.includes(' ') && perceber(main, q, false));
+}
+
+/* ---------- (2 dez.) a pesquisa percebe frases ----------
+   «entregues em Lisboa em abril», «faturas vencidas», «por enviar 2024»: as palavras que dizem o nome de uma
+   opção dos filtros deste ecrã (com plural), um mês (com ou sem ano) ou um ano passam a filtros; o resto fica na
+   pesquisa. Hoje são regras; com o ia-service, a frase vai ao serviço e volta como os mesmos filtros. */
+const sem = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const MESES_N = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const VAZIAS = new Set(['de', 'do', 'da', 'dos', 'das', 'em', 'no', 'na', 'nos', 'nas', 'a', 'o', 'as', 'os', 'e', 'que', 'com', 'por', 'para', 'ver', 'mostrar', 'mostra', 'quero', 'todas', 'todos', 'so', 'só', 'me', 'meus', 'minhas', 'estao', 'estão', 'esta', 'está', 'foram', 'guia', 'guias', 'pedido', 'pedidos', 'fatura', 'faturas', 'documento', 'documentos', 'devolucao', 'devolucoes']);
+/** «entregue» também apanha «entregues»; «devolução», «devoluções»; «vencida», «vencidas» */
+const padrao = (rotulo: string) => new RegExp(`(^|\\s)${sem(rotulo).replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).map((w) => (w.endsWith('cao') ? `${w.slice(0, -3)}(cao|coes)` : `${w}(s|es)?`)).join('\\s+')}(?=\\s|$)`);
+type Percebido = { sel: [HTMLSelectElement, string][]; de?: string; ate?: string; resto: string };
+function perceber(main: HTMLElement, frase: string, aplicar = true): Percebido | null {
+  let t = ` ${sem(frase).replace(/[^a-z0-9/ ]/g, ' ').replace(/\s+/g, ' ')} `;
+  const r: Percebido = { sel: [], resto: '' };
+  /* as opções, das mais compridas para as mais curtas («em entrega» antes de «entrega») */
+  const ops = $$<HTMLSelectElement>(main, 'select[data-hx-filtro]').flatMap((s) => Array.from(s.options).filter((o) => o.value).map((o) => ({ s, v: o.value, t: o.textContent ?? '' })));
+  const alts = ops.flatMap((o) => [o.t, o.t.replace(/^(guia|levantamento) (de|no) /i, '')].filter((x, i, a) => x.length > 2 && a.indexOf(x) === i).map((x) => ({ ...o, x })));
+  alts.sort((a, b) => b.x.length - a.x.length).forEach((o) => {
+    if (r.sel.some(([s]) => s === o.s)) return;
+    const re = padrao(o.x); if (re.test(t)) { r.sel.push([o.s, o.v]); t = t.replace(re, ' '); }
+  });
+  /* mês (e ano), ou só o ano */
+  const datas = $$(main, '.hx__item').map((el) => el.dataset.data ?? '');
+  const m = t.match(new RegExp(`(^|\\s)(${MESES_N.join('|')})(\\s+(de\\s+)?(\\d{4}))?(?=\\s|$)`));
+  if (m) {
+    const mm = String(MESES_N.indexOf(m[2]) + 1).padStart(2, '0');
+    const aa = m[5] ?? datas.filter((d) => d.slice(5, 7) === mm).map((d) => d.slice(0, 4)).sort().pop() ?? String(new Date().getFullYear());
+    const fimMes = new Date(Number(aa), Number(mm), 0).getDate();
+    r.de = `${aa}-${mm}-01`; r.ate = `${aa}-${mm}-${fimMes}`; t = t.replace(m[0], ' ');
+  } else {
+    const a = t.match(/(^|\s)(20\d\d)(?=\s|$)/);
+    if (a && datas.some((d) => d.startsWith(a[2]))) { r.de = `${a[2]}-01-01`; r.ate = `${a[2]}-12-31`; t = t.replace(a[0], ' '); }
+  }
+  if (!r.sel.length && !r.de) return null;
+  r.resto = t.split(' ').filter((w) => w && !VAZIAS.has(w)).join(' ');
+  if (aplicar) {
+    const f = main.querySelector<HTMLFormElement>('[data-hx-filtros]')!;
+    r.sel.forEach(([s, v]) => { s.value = v; });
+    if (r.de) { f.querySelector<HTMLInputElement>('[data-hx-de]')!.value = r.de; f.querySelector<HTMLInputElement>('[data-hx-ate]')!.value = r.ate!; }
+    f.querySelector<HTMLInputElement>('[data-hx-procura]')!.value = r.resto;
+    filtrar(main);
+    const conta = main.querySelector('[data-hx-conta]')?.textContent ?? '';
+    const a = portalDe(main)?.querySelector<HTMLElement>('[data-hx-aviso]'); if (a) a.textContent = `Filtros aplicados a partir da frase. ${conta}.`;
+  }
+  return r;
 }
 function chips(main: HTMLElement, q: string, de: string, ate: string, sels: HTMLSelectElement[]): void {
   const c: [string, string][] = [];
@@ -120,6 +171,18 @@ function imprimir(g: HTMLDialogElement, id: string): void {
   w.document.close(); w.focus(); w.print();
 }
 
+/* ---------- (2 dez.) encomendar outra vez ----------
+   Os artigos do documento que existem no catálogo online vão para o carrinho, com as mesmas quantidades. */
+function encomendar(b: HTMLElement): void {
+  const ls = JSON.parse(b.dataset.hxEncomendar!) as { ref: string; qtd: number }[];
+  const r = b.querySelector('.btn__rotulo')!, antes = r.innerHTML; (b as HTMLButtonElement).disabled = true; r.textContent = 'A pôr no carrinho…';
+  void Promise.all(ls.map((l) => carrinho.adicionar(l.ref, l.qtd))).then((oks) => {
+    const n = oks.filter(Boolean).length, u = ls.filter((_, i) => oks[i]).reduce((s, l) => s + l.qtd, 0);
+    r.innerHTML = n ? `No carrinho: ${u} ${u === 1 ? 'unidade' : 'unidades'}` : antes; (b as HTMLButtonElement).disabled = !!n;
+    const a = b.closest('.portal')?.querySelector<HTMLElement>('[data-hx-aviso]'); if (a) a.textContent = n ? `${n} ${n === 1 ? 'artigo posto' : 'artigos postos'} no carrinho.` : 'O carrinho não mudou: sem ligação.';
+  });
+}
+
 /* ---------- ligar ---------- */
 const CHEGADA: Record<string, string> = { pedidos: 'goparts:abrir-pedido', guias: 'goparts:abrir-guia', faturas: 'goparts:abrir-fatura', devolucoes: 'goparts:abrir-devolucao' };
 function armar(): void {
@@ -145,6 +208,9 @@ export function iniciar(): void {
     if (g) {
       if (t === g || t.closest('[data-hx-fechar]')) { fechar(g); return; }
       if ((b = t.closest('[data-hx-imprimir]'))) { imprimir(g, b.dataset.hxImprimir!); return; }
+      if ((b = t.closest('[data-hx-encomendar]'))) { encomendar(b); return; }
+      if ((b = t.closest('[data-hx-devolver]'))) { try { sessionStorage.setItem('goparts:devolver-guia', b.dataset.hxDevolver!); } catch { /* abre só o ecrã */ } g.close(); mostrar('devolucoes'); return; }
+      if ((b = t.closest('[data-hx-perguntar]'))) { const q = b.dataset.hxPerguntar!; g.close(); window.dispatchEvent(new CustomEvent('assistente:perguntar', { detail: q })); return; }
       if ((b = t.closest('[data-hx-ir]'))) { try { sessionStorage.setItem(b.dataset.hxChave!, b.dataset.hxValor!); } catch { /* abre só o ecrã */ } g.close(); mostrar(b.dataset.hxIr!); return; }
       return;
     }
@@ -153,10 +219,16 @@ export function iniciar(): void {
     if ((b = t.closest('[data-hx-ordenar]'))) { ordenar(main, b); return; }
     if ((b = t.closest('[data-hx-tirar]'))) { tirar(main, b.dataset.hxTirar!); main.querySelector<HTMLElement>('[data-hx-procura]')?.focus(); return; }
     if (t.closest('[data-hx-limpar]')) { limpar(main); return; }
+    if (t.closest('[data-hx-interpretar]')) { perceber(main, main.querySelector<HTMLInputElement>('[data-hx-procura]')!.value); main.querySelector<HTMLElement>('[data-hx-procura]')?.focus(); return; }
     if ((b = t.closest('.hx__mes-botao'))) {
       const aberto = b.getAttribute('aria-expanded') === 'true', lista = document.getElementById(b.getAttribute('aria-controls')!)!;
       b.setAttribute('aria-expanded', String(!aberto)); lista.hidden = aberto; b.closest('.hx__mes')!.classList.toggle('is-fechado', aberto); return;
     }
+  });
+  /* Enter na pesquisa: percebe a frase */
+  document.addEventListener('keydown', (ev) => {
+    const t = ev.target as HTMLElement; if (ev.key !== 'Enter' || !t.matches?.('[data-hx-procura]')) return;
+    ev.preventDefault(); perceber(t.closest<HTMLElement>('main[data-hx]')!, (t as HTMLInputElement).value);
   });
   document.addEventListener('cancel', (ev) => { const g = ev.target as HTMLElement; if (g.matches?.('dialog[data-hx-gaveta]')) { ev.preventDefault(); fechar(g as HTMLDialogElement); } }, true);
   ['romafe:ecra', 'romafe:versao'].forEach((e) => document.addEventListener(e, () => requestAnimationFrame(armar)));

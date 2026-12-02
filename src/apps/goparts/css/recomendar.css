@@ -1,0 +1,81 @@
+/* =========================================================
+   PEÇA A PEÇA — recomendações, o balão do bot e os lugares de agilizar nos documentos (2 dez. 2026)
+   Só tokens (--c-*), por isso claro e escuro. Sem texto cinzento (legibilidade.css): o secundário vai na cor do
+   texto, a seminegrito. Cantos var(--r-md). Movimento curto, só opacidade e transform.
+   ========================================================= */
+
+/* ---------- cartões de recomendação (ficha, carrinho) ---------- */
+.rec { display: grid; gap: 14px; margin-top: 6px; }
+.rec__grupo { display: grid; gap: 8px; }
+.rec__t { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 800; color: var(--c-texto); }
+.rec__t svg { width: 16px; height: 16px; color: #f58220; }
+.rec__lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rec__c { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "peca peca" "porque porque" "fim add"; gap: 6px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--c-borda); border-radius: var(--r-md); background: var(--c-superficie); }
+.rec__c--trabalho { border-left: 3px solid #f58220; }
+.rec__peca { grid-area: peca; display: grid; gap: 1px; padding: 0; border: 0; background: none; color: var(--c-texto); font: inherit; text-align: left; cursor: pointer; }
+.rec__peca small { font-size: 12.5px; font-weight: 600; color: var(--c-texto); opacity: .85; }
+.rec__peca b { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 14.5px; }
+.rec__peca:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.rec__porque { grid-area: porque; display: flex; gap: 6px; margin: 0; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--c-texto); }
+.rec__porque svg { flex: none; width: 14px; height: 14px; margin-top: 2px; color: #0063aa; }
+[data-theme="dark"] .rec__porque svg { color: #5cb0ea; }
+.rec__fim { grid-area: fim; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font-size: 13px; color: var(--c-texto); }
+.rec__fim b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.rec__disp { font-weight: 600; }
+.rec__disp::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #2e9d5b; vertical-align: 1px; }
+.rec__disp--pouco::before { background: #e0a100; }
+.rec__disp--sem::before { background: #c0392b; }
+.rec__add { grid-area: add; }
+.rec__conj { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 8px 10px; border-radius: var(--r-md); background: color-mix(in srgb, #f58220 10%, transparent); font-size: 13px; font-weight: 600; color: var(--c-texto); }
+.rec--carrinho { padding: 12px 16px 4px; }
+
+/* ---------- o balão do bot ---------- */
+.bot__balao { position: relative; width: min(320px, calc(100vw - 40px)); display: grid; gap: 6px; padding: 14px 16px 12px; border: 1px solid var(--c-borda); border-radius: var(--r-md); background: var(--c-superficie); color: var(--c-texto); box-shadow: 0 12px 32px rgb(0 0 0 / .28); animation: rec-entrar 200ms cubic-bezier(.22, 1, .36, 1) both; }
+.bot__balao::after { content: ""; position: absolute; right: 20px; bottom: -7px; width: 12px; height: 12px; border-right: 1px solid var(--c-borda); border-bottom: 1px solid var(--c-borda); background: var(--c-superficie); transform: rotate(45deg); }
+.bot__balao.is-a-sair { animation: rec-sair 160ms ease both; }
+.bot__balao p { margin: 0; }
+.bot__balao-de { padding-right: 24px; font-size: 12.5px; font-weight: 700; color: var(--c-texto); }
+.bot__balao-peca { display: grid; }
+.bot__balao-peca b { font-size: 15px; }
+.bot__balao-peca span { font-size: 13px; font-weight: 600; }
+.bot__balao-porque { font-size: 13px; line-height: 1.4; }
+.bot__balao-b { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.bot__balao-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--c-texto); cursor: pointer; }
+.bot__balao-x:hover { background: color-mix(in srgb, var(--c-texto) 10%, transparent); }
+.bot__recs { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+@keyframes rec-entrar { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes rec-sair { to { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .bot__balao, .bot__balao.is-a-sair { animation: none; } }
+
+/* ---------- documentos: pontos de atenção ---------- */
+.hx__atencao { display: grid; gap: 8px; }
+.hx__atencao-t { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--c-texto); }
+.hx__atencao-t svg { width: 15px; height: 15px; color: #f58220; }
+.hx__atencao ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hx__at { display: grid; grid-template-columns: minmax(0, 1fr) 16px; grid-template-areas: "t s" "x s"; gap: 2px 10px; align-items: center; width: 100%; height: 100%; padding: 10px 12px; border: 1px solid var(--c-borda); border-left: 3px solid #e0a100; border-radius: var(--r-md); background: var(--c-superficie); color: var(--c-texto); font: inherit; text-align: left; cursor: pointer; transition: border-color 150ms ease; }
+.hx__at--erro { border-left-color: #c0392b; }
+.hx__at:hover { border-color: var(--hx-azul); }
+.hx__at b { grid-area: t; font-size: 14px; }
+.hx__at span { grid-area: x; font-size: 13px; font-weight: 500; }
+.hx__at svg { grid-area: s; width: 16px; height: 16px; }
+
+/* ---------- documentos: resumo e próximos passos no painel ---------- */
+.hx__ia { display: flex; gap: 10px; margin: 0 0 4px; padding: 12px 14px; border-radius: var(--r-md); background: color-mix(in srgb, #0063aa 10%, var(--c-superficie)); }
+.hx__ia svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: #f58220; }
+.hx__ia p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--c-texto); }
+.hx__passos-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.hx__passo { height: auto; min-height: 40px; padding-block: 6px; }
+.hx__passo .btn__rotulo { display: grid; text-align: left; }
+.hx__passo .btn__rotulo small { font-size: 12px; font-weight: 500; opacity: .9; }
+
+/* ---------- documentos: a pesquisa que percebe frases ---------- */
+.hx__perg-dica { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 12px; font-weight: 600; color: var(--c-texto); white-space: nowrap; }
+.hx__perg-dica[hidden] { display: none; }
+.hx__perg-dica svg { width: 13px; height: 13px; color: #f58220; }
+.hx__vazio-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.hx__interpretar[hidden] { display: none; }
+
+/* ---------- Nova devolução: motivos frequentes ---------- */
+.dvn__motivos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dvn__motivo { height: 30px; padding: 0 12px; border: 1px solid var(--c-borda-forte); border-radius: 999px; background: var(--c-superficie-2); color: var(--c-texto); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.dvn__motivo:hover { border-color: #f58220; }

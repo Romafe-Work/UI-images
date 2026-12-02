@@ -82,16 +82,30 @@ async function fechar(d: HTMLDialogElement): Promise<void> {
   d.close(); document.querySelector<HTMLElement>('[data-dvn-abrir]')?.focus();
 }
 
+function abrirNova(d: HTMLDialogElement): void {
+  d.querySelector<HTMLFormElement>('[data-dvn-form]')!.reset();
+  est.set(d, { passo: 0, guia: '', linhas: [], motivo: '' });
+  d.querySelector('[data-dvn-artigos]')!.innerHTML = ''; d.querySelector<HTMLButtonElement>('[data-dvn-seguir]')!.disabled = false;
+  d.showModal(); ir(d, 0);
+}
+/* (2 dez.) «Devolver artigos» no painel de uma guia: a Nova devolução abre já nessa guia, no passo dos artigos */
+function vindaDeGuia(): void {
+  const d = document.querySelector<HTMLDialogElement>('.ecra:not([hidden]) > .versao:not([hidden]) dialog[data-dvn]'); if (!d || d.open) return;
+  let guia: string | null = null;
+  try { guia = sessionStorage.getItem('goparts:devolver-guia'); if (guia) sessionStorage.removeItem('goparts:devolver-guia'); } catch { /* nada */ }
+  if (!guia) return;
+  const r = d.querySelector<HTMLInputElement>(`input[name="dvn-guia"][value="${CSS.escape(guia)}"]`);
+  abrirNova(d); if (r) { r.checked = true; void seguir(d); }
+}
+
 export function iniciar(): void {
+  let pedido = 0; new MutationObserver(() => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; vindaDeGuia(); }); }).observe(document.body, { childList: true, subtree: true });
+  ['romafe:ecra', 'romafe:versao'].forEach((e) => document.addEventListener(e, () => window.setTimeout(vindaDeGuia, 120)));
   document.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement;
-    if (t.closest('[data-dvn-abrir]')) {
-      const d = t.closest('.portal')!.querySelector<HTMLDialogElement>('[data-dvn]')!;
-      d.querySelector<HTMLFormElement>('[data-dvn-form]')!.reset();
-      est.set(d, { passo: 0, guia: '', linhas: [], motivo: '' });
-      d.querySelector('[data-dvn-artigos]')!.innerHTML = ''; d.querySelector<HTMLButtonElement>('[data-dvn-seguir]')!.disabled = false;
-      d.showModal(); ir(d, 0); return;
-    }
+    if (t.closest('[data-dvn-abrir]')) { abrirNova(t.closest('.portal')!.querySelector<HTMLDialogElement>('[data-dvn]')!); return; }
+    let mb: HTMLElement | null;
+    if ((mb = t.closest('[data-dvn-motivo-s]'))) { const m = mb.closest('dialog')!.querySelector<HTMLTextAreaElement>('[data-dvn-motivo]')!; m.value = mb.dataset.dvnMotivoS!; m.focus(); m.setSelectionRange(m.value.length, m.value.length); return; }
     const d = t.closest<HTMLDialogElement>('dialog[data-dvn]'); if (!d) return;
     if (t === d || t.closest('[data-dvn-fechar]')) { void fechar(d); return; }
     if (t.closest('[data-dvn-voltar]')) { ir(d, Math.max(0, est.get(d)!.passo - 1)); return; }

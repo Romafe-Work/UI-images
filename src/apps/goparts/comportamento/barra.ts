@@ -17,6 +17,7 @@
    Esc fecha; clicar fora fecha; o foco volta ao botão; nas camadas modais o Tab fica dentro e a página não rola.
    Sem servidor: o que precisa dele está em LEIA-ME («A barra de topo»).
    ========================================================= */
+import { paraCompletar, cartao } from '../portal/recomendar';
 import { confirmar } from './confirmar';
 import { mostrar } from '../../../comum/ecras';
 import { irLogin } from './navegar';
@@ -463,7 +464,7 @@ function pintarCarrinho(el: HTMLElement, foco?: string): void {
         </div>
         <div class="bc-carr__preco"><b>${euros(liq * l.qtd)}</b><small>${euros(liq)}/un. · PVP ${euros(r[4])} −${r[5]} %</small></div>
         <button type="button" class="bc-carr__tirar" data-tirar aria-label="Tirar ${r[1]} ${r[2]} do carrinho" data-dica="Tirar">${IC.lixo}</button>
-      </li>`; }).join('')}</ul>` : `<div class="bc-vazio bc-carr__vazio">${IC.carrinho}<b>O carrinho está vazio.</b><span>No Catálogo, abra uma referência e carregue em «Pedir».</span><button type="button" class="btn btn--acao" data-ir-catalogo>${IC.caixa}<span class="btn__rotulo">Ir ao Catálogo</span></button></div>`}
+      </li>`; }).join('')}</ul>${completarHtml(linhas.map((l) => l.ref))}` : `<div class="bc-vazio bc-carr__vazio">${IC.carrinho}<b>O carrinho está vazio.</b><span>No Catálogo, abra uma referência e carregue em «Pedir».</span><button type="button" class="btn btn--acao" data-ir-catalogo>${IC.caixa}<span class="btn__rotulo">Ir ao Catálogo</span></button></div>`}
     ${linhas.length ? `<footer class="bc-carr__pe">
       <dl><div><dt>Total sem IVA</dt><dd>${euros(c.base)}</dd></div><div><dt>IVA 23 %</dt><dd>${euros(c.iva)}</dd></div><div class="bc-carr__total"><dt>Total com IVA</dt><dd>${euros(c.total)}</dd></div></dl>
       <button type="button" class="btn btn--acao bc-carr__encomendar" data-encomendar>${IC.visto}<span class="btn__rotulo">Encomendar</span></button>
@@ -471,6 +472,11 @@ function pintarCarrinho(el: HTMLElement, foco?: string): void {
       <p class="bc-carr__nota">${IC.info}<span>Preços líquidos da tua conta, de exemplo.</span></p>
     </footer>` : ''}`;
   if (foco) el.querySelector<HTMLElement>(foco)?.focus();
+}
+/* (2 dez.) «Para completar o trabalho»: o que costuma sair na mesma desmontagem do que está no carrinho */
+function completarHtml(refs: string[]): string {
+  const qs = paraCompletar(refs); if (!qs.length) return '';
+  return `<section class="rec rec--carrinho" aria-labelledby="bc-rec-t"><h3 class="rec__t" id="bc-rec-t">Para completar o trabalho</h3><ul class="rec__lista">${qs.map((q) => cartao({ ...q, porque: `Com ${q.de[1]} ${q.de[2]}: ${q.porque}` }, q.de[2])).join('')}</ul></section>`;
 }
 function linhaDe(b: Element) { return b.closest<HTMLElement>('.bc-carr__linha')?.dataset.ref ?? ''; }
 
