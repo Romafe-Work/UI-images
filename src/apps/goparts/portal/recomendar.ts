@@ -113,15 +113,21 @@ export function fichaHtml(ref: string): string {
 
 /** (2 dez.) Para o Início: o que outras oficinas levam com as peças que esta oficina já pediu (sem o que já pediu
     e sem os pares, que no Início não fazem sentido). Cada uma diz de que pedido vem. */
-export function paraSi(pedidos: { num: string; artigos: [number, number, string, number][] }[]): (Recomendacao & { pedido: string })[] {
+export function paraSi(pedidos: { num: string; artigos: [number, number, string, number][] }[], n = 3): (Recomendacao & { pedido: string })[] {
   const ja = new Map<string, string>();
   pedidos.forEach((p) => p.artigos.forEach(([, , d]) => { const r = [...REFERENCIAS].sort((a, b) => b[2].length - a[2].length).find((x) => d.replace(/\s/g, '').includes(x[2].replace(/\s/g, ''))); if (r && !ja.has(r[2])) ja.set(r[2], p.num); }));
   const vistos = new Set<string>();
   return [...ja].flatMap(([ref, pedido]) => recomendacoes(ref, [...ja.keys()]).filter((q) => q.r[2] !== ref).map((q) => ({ ...q, pedido, porque: `${q.porque.replace(/\.$/, '')} — pediu-a no ${pedido}.` })))
     .sort((a, b) => (b.pct ?? 50) - (a.pct ?? 50))
-    .filter((q) => !vistos.has(q.r[2]) && vistos.add(q.r[2])).slice(0, 3);
+    .filter((q) => !vistos.has(q.r[2]) && vistos.add(q.r[2])).slice(0, n);
 }
 export function inicioHtml(pedidos: Parameters<typeof paraSi>[0]): string {
-  const qs = paraSi(pedidos); if (!qs.length) return '';
-  return `<section class="mt__sec rec rec--largo rec--inicio" aria-labelledby="mt-rec-t"><header class="mt__sec-cabeca"><div><h2 class="mt__sec-t" id="mt-rec-t">Quem pede o que pede, também leva.</h2><p class="mt__sec-sub">${L(users)}Das encomendas de outras oficinas, a partir das peças dos seus pedidos</p></div></header><ul class="rec__lista">${qs.map((q) => cartao(q, q.pedido)).join('')}</ul></section>`;
+  const qs = paraSi(pedidos, 8); if (!qs.length) return '';
+  /* (2 dez.) ela: «quero scroll como em cima» — a mesma faixa que anda sozinha de «As mais compradas pelo cliente»
+     (css/montra.css, .mt__faixa: para com o rato, o foco ou «reduzir movimento»). Cada metade da pista tem pelo menos
+     seis cartões, para a volta não deixar buraco; a segunda metade é a cópia, escondida dos leitores de ecrã. */
+  const meia = Array.from({ length: Math.ceil(6 / qs.length) }, () => qs).flat();
+  const faixa = meia.map((q) => cartao(q, q.pedido)).join(''), copia = faixa.replace(/<li class="rec__c/g, '<li aria-hidden="true" inert class="rec__c');
+  return `<section class="mt__sec rec rec--largo rec--inicio" aria-labelledby="mt-rec-t"><header class="mt__sec-cabeca"><div><h2 class="mt__sec-t" id="mt-rec-t">Quem pede o que pede, também leva.</h2><p class="mt__sec-sub">${L(users)}Das encomendas de outras oficinas, a partir das peças dos seus pedidos</p></div></header>
+    <div class="mt__faixa" tabindex="0" aria-label="Quem pede o que pede, também leva; passa sozinha, para com o rato ou o foco"><ul class="mt__faixa-pista rec__pista" role="list">${faixa}${copia}</ul></div></section>`;
 }

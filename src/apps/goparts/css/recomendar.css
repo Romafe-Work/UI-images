@@ -85,3 +85,6 @@
 .rec--largo { margin-top: 20px; }
 .rec--largo .rec__grupo + .rec__grupo { margin-top: 8px; }
 .rec--lista { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--c-borda); }
+
+/* (2 dez.) «Quem pede o que pede, também leva.» na faixa que anda sozinha (como «As mais compradas pelo cliente») */
+.rec__pista > .rec__c { flex: none; width: 340px; align-content: start; }
