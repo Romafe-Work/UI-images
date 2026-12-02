@@ -267,7 +267,8 @@ export function montraHtml(e: EstadoMontra = '', opt: { cont2?: boolean; destaqu
   /* (2 dez.) V9: a pesquisa na abertura, «Para a sua empresa», o conjunto e o Bot Peça a Peça (portal/v9/) */
   if (opt.v9) return `<div class="portal portal--v3 portal--v22 portal--noite portal--ini3 portal--mt portal--v9">
   <main class="mt v9${e === 'sem-3d' ? ' is-sem-3d' : ''}" data-ex="rolamento"${e ? ` data-estado="${e}"` : ''}${e === 'sessao' ? ' inert aria-hidden="true"' : ''}>
-    ${aviso}${abertura(e, true)}${PersonalizedHome(e)}${conjuntoV9(e)}${e === 'primeira' || e === 'parcial' ? continuar(e) : continuarV2()}${final()}
+    ${aviso}${abertura(e, true)}${PersonalizedHome(e)}${conjuntoV9(e)}${e === 'primeira' || e === 'parcial' ? continuar(e) : continuarV2()}
+    <p class="mt__movimento v9-fim"><button type="button" class="mt__anim" data-animacoes-botao aria-pressed="false"><span>Desligar animações</span></button></p>
   </main>${e === 'sessao' ? '' : assistenteV9()}${sessao}
   <p class="sr-only" role="status" aria-live="polite" data-mt-aviso></p>
 </div>`;

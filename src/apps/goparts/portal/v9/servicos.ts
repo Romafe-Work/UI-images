@@ -88,7 +88,7 @@ const relacoes: RelacoesProdutos = {
   comBaseNasCompras(n) {
     const ja = historico.maisCompradas(20).map((x) => x.artigo.ref), vistos = new Set(ja);
     const out: Recomendacao[] = [];
-    ja.forEach((ref) => recomendacoes(ref, ja).forEach((q) => { if (vistos.has(q.r[2])) return; vistos.add(q.r[2]); out.push({ artigo: artigoDe(q.r), base: q.fonte === 'trabalho' ? 'aplicacao' : 'compras', razao: q.fonte === 'trabalho' ? `${q.porque.split(':')[0]}. Compra habitualmente a ${ref}.` : `Quem compra a ${ref} leva-a em ${q.pct} % das encomendas.` }); }));
+    ja.forEach((ref) => recomendacoes(ref, ja).forEach((q) => { if (vistos.has(q.r[2])) return; vistos.add(q.r[2]); out.push({ artigo: artigoDe(q.r), base: q.fonte === 'trabalho' ? 'aplicacao' : 'compras', razao: q.fonte === 'trabalho' ? `${q.porque.split(':')[0]}. Compra habitualmente a ${ref}.` : `Vai em ${q.pct} % das encomendas com a ${ref}, que a sua empresa compra.` }); }));
     return out.slice(0, n);
   },
 };

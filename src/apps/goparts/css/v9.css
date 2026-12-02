@@ -398,3 +398,27 @@ html[data-animacoes="nao"] .v9-esq__l, html[data-animacoes="nao"] .v9-msg--esper
 .portal--v9 .v9-op__img.pc-img { width: 40px; height: 40px; }
 .portal--v9 .v9-op__img.pc-img svg { width: 32px; height: 32px; }
 @media (max-width: 720px) { .v9-bot__painel { top: 64px; height: auto; } }
+
+/* ---------- (2 dez., tarde) menos confusão e menos espaço ---------- */
+.mt.v9 { gap: 48px; padding-bottom: 40px; }
+.v9 .mt__palco { height: 190vh; }            /* a peça desmonta-se em menos scroll (era 280vh) */
+.v9 .mt__fixo { min-height: 520px; }
+.v9-heroi { gap: 16px; }
+.v9-heroi .mt__ola { margin-bottom: -4px; }
+.v9-empresa { gap: 18px; }
+.v9-mod { padding: 18px; gap: 14px; }
+.v9-recs__lista { gap: 8px; }
+.v9-mod .v9-pc--compacto .v9-razao { padding-top: 6px; }
+.v9-fim { margin: 0; padding: 0 28px; display: flex; justify-content: center; }
+/* o cartão compacto é uma linha: imagem, referência e razão, preço; «Adicionar» à direita. A ficha abre na imagem ou na referência */
+.v9-empresa__grelha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v9-empresa__grelha > .v9-mod:first-child { grid-row: auto; }
+.v9-pc--compacto { grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-areas: "img corpo accoes"; align-items: center; gap: 4px 14px; padding: 10px 12px; }
+.v9-pc--compacto:hover { transform: none; box-shadow: none; }
+.v9-pc--compacto .v9-pc__img { width: 52px; height: 52px; align-self: center; }
+.v9-pc--compacto .v9-pc__desc, .v9-pc--compacto .v9-pc__ficha { display: none; }
+.v9-pc--compacto .v9-pc__corpo { gap: 2px; }
+.v9-pc--compacto .v9-razao { margin: 2px 0 0; padding: 0; border: 0; font-size: 12.5px; }
+.v9-pc--compacto .v9-pc__pe { justify-content: flex-start; gap: 4px 14px; }
+.v9-pc--compacto .v9-pc__accoes { align-self: center; }
+@media (max-width: 520px) { .v9-pc--compacto { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "img corpo" "img accoes"; } }

@@ -68,20 +68,20 @@ const BASE: Record<Base, { grupo: 'compras' | 'tecnica'; rotulo: string; icone: 
 };
 /** Uma recomendação técnica sem evidência não se mostra como técnica (o briefing: «nunca sem dados que a sustentem») */
 export const valida = (r: Recomendacao) => !(r.base === 'tecnica' || r.base === 'alternativa') || !!r.evidencia;
-export function RecommendationReason(r: Recomendacao, compacto = false): string {
+export function RecommendationReason(r: Recomendacao, compacto = false, semBase = false): string {
   const b = BASE[r.base];
-  return `<p class="v9-razao v9-razao--${b.grupo}"><span class="v9-razao__base">${L(b.icone)}${b.rotulo}</span>${compacto ? '' : `<span class="v9-razao__t">${esc(r.razao)}</span>`}${r.evidencia && !compacto ? `<small class="v9-razao__ev">${L(ruler)}${esc(r.evidencia)}</small>` : ''}</p>`;
+  return `<p class="v9-razao v9-razao--${b.grupo}">${semBase ? '' : `<span class="v9-razao__base">${L(b.icone)}${b.rotulo}</span>`}${compacto ? '' : `<span class="v9-razao__t">${esc(r.razao)}</span>`}${r.evidencia && !compacto ? `<small class="v9-razao__ev">${L(ruler)}${esc(r.evidencia)}</small>` : ''}</p>`;
 }
 
 /* ---------- AssistantProductCard: o cartão de produto (no bot e nas recomendações) ---------- */
-export function AssistantProductCard(a: Artigo, o: { razao?: Recomendacao; i?: number; compacto?: boolean } = {}): string {
+export function AssistantProductCard(a: Artigo, o: { razao?: Recomendacao; i?: number; compacto?: boolean; semBase?: boolean } = {}): string {
   return `<article class="v9-pc${o.compacto ? ' v9-pc--compacto' : ''}" style="--i:${o.i ?? 0}" data-v9-ref="${esc(a.ref)}">
     <button type="button" class="v9-pc__img"${abreFicha(a)} aria-label="Ver a ficha de ${esc(a.fabricante)} ${esc(a.ref)}">${azulejoPeca(imgDe(a), 'v9-pc__azulejo', a.ref)}</button>
     <div class="v9-pc__corpo">
       <p class="v9-pc__cat">${esc(a.fabricante)} · ${esc(a.categoria)}${a.origem === 'demo' ? ` ${seloDemo('Demo')}` : ''}</p>
       <button type="button" class="v9-pc__ref"${abreFicha(a)}>${esc(a.ref)}</button>
       <p class="v9-pc__desc">${esc(a.designacao)}</p>
-      ${o.razao ? RecommendationReason(o.razao) : ''}
+      ${o.razao ? RecommendationReason(o.razao, false, o.semBase) : ''}
       <div class="v9-pc__pe">${disponibilidade(a)}${preco(a)}</div>
     </div>
     <div class="v9-pc__accoes">${botaoAdicionar(a)}<button type="button" class="btn btn--sm v9-pc__ficha"${abreFicha(a)}>${L(fileText, 'btn__icone')}<span class="btn__rotulo">Ficha</span></button></div>
@@ -89,12 +89,12 @@ export function AssistantProductCard(a: Artigo, o: { razao?: Recomendacao; i?: n
 }
 
 /* ---------- ProductRecommendations: um título, a base e os cartões ---------- */
-export function ProductRecommendations(titulo: string, sub: string, recs: Recomendacao[], o: { id?: string; icone?: string; vazio?: string } = {}): string {
+export function ProductRecommendations(titulo: string, sub: string, recs: Recomendacao[], o: { id?: string; icone?: string; vazio?: string; compacto?: boolean } = {}): string {
   const ok = recs.filter(valida);
   if (!ok.length && !o.vazio) return '';
   return `<section class="v9-recs" ${o.id ? `aria-labelledby="${o.id}"` : `aria-label="${esc(titulo)}"`}>
     <header class="v9-mod__cabeca"><h3 class="v9-mod__t"${o.id ? ` id="${o.id}"` : ''}>${titulo}</h3><p class="v9-mod__sub">${o.icone ? L(o.icone) : ''}${sub}</p></header>
-    ${ok.length ? `<div class="v9-recs__lista">${ok.map((r, i) => AssistantProductCard(r.artigo, { razao: r, i })).join('')}</div>` : `<p class="v9-vazio">${o.vazio}</p>`}
+    ${ok.length ? `<div class="v9-recs__lista">${ok.map((r, i) => AssistantProductCard(r.artigo, { razao: r, i, compacto: o.compacto, semBase: ok.every((x) => BASE[x.base].rotulo === titulo) })).join('')}</div>` : `<p class="v9-vazio">${o.vazio}</p>`}
   </section>`;
 }
 export const FrequentlyBoughtTogether = (s: Servicos, ref: string) => ProductRecommendations('Frequentemente comprados em conjunto', 'Das encomendas com este artigo', s.relacoes.compradosEmConjunto(ref), { icone: users });
@@ -167,7 +167,7 @@ export function SmartSearch(o: { id?: string; exemplos: string[] }): string {
       ${L(search, 'v9-pesq__lupa')}
       <input id="${id}" class="v9-pesq__campo" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
         role="combobox" aria-expanded="false" aria-controls="${id}-lista" aria-autocomplete="list" aria-describedby="${id}-dica" data-v9-pesq-campo
-        placeholder="Referência, fabricante, designação, marca…">
+        placeholder="Referência, matrícula, designação ou marca">
       <span class="v9-pesq__exemplo" aria-hidden="true" data-v9-exemplos="${esc(JSON.stringify(o.exemplos))}"><span data-v9-exemplo>${esc(o.exemplos[0])}</span></span>
       <kbd class="v9-pesq__kbd" aria-hidden="true">/</kbd>
       <button type="submit" class="btn btn--acao v9-pesq__ir">${L(arrowRight, 'btn__icone')}<span class="btn__rotulo">Pesquisar</span></button>

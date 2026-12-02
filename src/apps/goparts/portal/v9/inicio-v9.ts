@@ -24,7 +24,6 @@ import { REFERENCIAS } from '../catalogo-dados';
 import { azulejoPeca } from '../pecas-img';
 import layoutGrid from 'lucide-static/icons/layout-grid.svg?raw';
 import carFront from 'lucide-static/icons/car-front.svg?raw';
-import car from 'lucide-static/icons/car.svg?raw';
 import hash from 'lucide-static/icons/hash.svg?raw';
 import listPlus from 'lucide-static/icons/list-plus.svg?raw';
 import sparkle from 'lucide-static/icons/badge-check.svg?raw';
@@ -36,17 +35,15 @@ import tag from 'lucide-static/icons/tag.svg?raw';
 type Estado = '' | 'carga' | 'primeira' | 'sem-3d' | 'offline' | 'sessao' | 'parcial';
 
 /* ---------- 1. A abertura: a pesquisa no centro (o resto da cena é o da V8) ---------- */
-export function heroiV9(ola: string, conta: string): string {
+export function heroiV9(ola: string, _conta: string): string {
+  /* (2 dez., tarde) ela: «está muito confuso e com muito espaço» — a abertura fica só com a saudação, o título, a
+     pesquisa e a ajuda. Os atalhos Matrícula/Veículo/Catálogo saem (a pesquisa já aceita a matrícula e as
+     categorias); a linha da conta sai (os pedidos estão em «Continuar de onde ficaste»); «Desligar animações» vai
+     para o fim da página. */
   return `<div class="mt__heroi v9-heroi" data-mt-heroi>
     <p class="mt__ola">${ola}</p>
     <h1 class="mt__titulo v9-heroi__t" id="mt-t">A peça certa.<br><span>À primeira.</span></h1>
-    ${SmartSearch({ exemplos: ['SKF 6206', 'VKBA 6556', 'Kit de distribuição', 'Bombas centrífugas', 'AA-12-BC', 'Gates', 'Massa lubrificante'] })}
-    <p class="mt__atalhos v9-heroi__atalhos"><span>Ou por</span>
-      <button type="button" class="mt__atalho" data-pn-modo="0">${L(carFront)}Matrícula</button>
-      <button type="button" class="mt__atalho" data-pn-modo="1">${L(car)}Veículo</button>
-      <button type="button" class="mt__atalho" data-pn-ir="catalogo">${L(layoutGrid)}Catálogo</button></p>
-    ${conta}
-    <p class="mt__movimento"><button type="button" class="mt__anim" data-animacoes-botao aria-pressed="false"><span>Desligar animações</span></button></p>
+    ${SmartSearch({ exemplos: ['SKF 6206', 'VKBA 6556', 'AA-12-BC', 'Kit de distribuição', 'Bombas centrífugas', 'Gates'] })}
   </div>`;
 }
 
@@ -54,12 +51,13 @@ export function heroiV9(ola: string, conta: string): string {
 type Modulo = { id: string; peso: number; html: string; largo?: boolean };
 function modulos(): Modulo[] {
   const compras: Recomendacao[] = S.relacoes.comBaseNasCompras(3);
+  /* (tarde) os módulos não têm «largo»: as duas colunas ficam com alturas parecidas */
   const garagem = S.equipamentos.lista();
   const marcas = new Set(S.historico.maisCompradas(20).map((x) => x.artigo.fabricante));
   const novidades = S.novidades.filter((n) => marcas.has(n.marca));
   const out: Modulo[] = [
-    { id: 'reorder', peso: S.historico.maisCompradas(4).length >= 2 ? 90 : 0, largo: true, html: QuickReorder(S, 4) },
-    { id: 'compras', peso: compras.length >= 2 ? 80 : 0, html: ProductRecommendations('Com base nas suas compras', 'O que acompanha os artigos que a sua empresa compra', compras, { id: 'v9-compras-t', icone: ICONES.history }) },
+    { id: 'reorder', peso: S.historico.maisCompradas(4).length >= 2 ? 90 : 0, html: QuickReorder(S, 3) },
+    { id: 'compras', peso: compras.length >= 2 ? 80 : 0, html: ProductRecommendations('Com base nas suas compras', 'O que acompanha os artigos que a sua empresa compra', compras, { id: 'v9-compras-t', icone: ICONES.history, compacto: true }) },
     { id: 'garagem', peso: garagem.length ? 60 : 0, html: `<section class="v9-gar" aria-labelledby="v9-gar-t"><header class="v9-mod__cabeca"><h3 class="v9-mod__t" id="v9-gar-t">Os seus equipamentos</h3><p class="v9-mod__sub">${L(carFront)}Da sua garagem · ${garagem.length} ${garagem.length === 1 ? 'veículo' : 'veículos'}</p></header>
       <ul class="v9-gar__lista" role="list">${garagem.map((g, i) => `<li style="--i:${i}"><button type="button" class="v9-gar__item" data-pecas-matricula="${esc(g.matricula ?? '')}"><span class="ini4__matricula">${esc(g.matricula ?? '')}</span><span><b>${esc(g.nome)}</b><small>Ver peças compatíveis no catálogo</small></span>${L(ICONES.arrowRight, 'mt__seta')}</button></li>`).join('')}</ul>
       ${CompatibleParts(S, { equipamento: garagem[0] })}</section>` },
