@@ -4,7 +4,7 @@
    a carrinha anda até à etapa atual e a estrada enche atrás dela; o carro desenha-se. Só transform, opacidade e
    stroke-dashoffset — nada mexe a página.
    ========================================================= */
-.mtc-sec { --mtc-azul: var(--gp-azul-vivo, #147dc0); --mtc-acao: var(--c-acao, #f58214); }
+.mtc-sec { --mtc-azul: var(--gp-azul-vivo, #0063aa); --mtc-acao: var(--c-acao, #f58214); }
 .mtc-grelha { list-style: none; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 16px; margin: 0; padding: 0; }
 .mtc-grelha > li { min-width: 0; display: grid; }
 .mtc-pedido { grid-row: 1 / span 2; }

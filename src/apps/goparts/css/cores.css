@@ -15,7 +15,7 @@
 :root {
   /* (21 out., briefing «Premium background & top navigation») camadas com profundidade, sem ser tudo da mesma cor:
      fundo #0D131A, topo #141D27, barra lateral #17212C, superfícies #1B2733 / #223140, bordas #344556,
-     texto #F5F8FA / #A9B8C6, azul ROMAFE #147DC0 (em texto, #3A9AD8), laranja #F58214. */
+     texto #F5F8FA / #A9B8C6, azul ROMAFE #0063aa (em texto, #3A9AD8), laranja #F58214. */
   /* (22 out.) ela: «coloca o bg color do Peça A Peça desta cor» (a do login escuro da ROMAFE Identity): o escuro
      deixa o azul-carvão e passa ao grafite do login — fundo #101113, topo #121417, barra lateral #17191C,
      superfícies #1B1D20 / #24272B, bordas #34383D, texto #F5F5F5 / #A7ADB5. O azul e o laranja ficam. */
@@ -33,18 +33,18 @@
 .portal--noite, .portal--ini3 {
   /* (21 out.) o claro do briefing: fundo #F4F7FA, topo branco, barra lateral #F7F9FB, superfícies branca e #EDF2F6,
      bordas #DAE2EA, texto #172534 / #647586 — não é o escuro ao contrário */
-  --gp-azul: #147dc0; --gp-azul-fundo: #0f639a; --gp-azul-vivo: #147dc0; --gp-laranja: #f58214; --gp-laranja-mais: #ff922b;
+  --gp-azul: #0063aa; --gp-azul-fundo: #0f639a; --gp-azul-vivo: #0063aa; --gp-laranja: #f58214; --gp-laranja-mais: #ff922b;
   --gp-topo: #ffffff; --gp-lado: #f7f9fb; --gp-lado-ativo: #e6eef5; --gp-lado-tinta: #172534; --gp-lado-tinta-2: #4f6173;
   /* (25 nov.) mais leve: o fundo quase branco, a superfície elevada e as bordas mais suaves */
   --c-portal-fundo: #f7f9fb; --c-superficie: #ffffff; --c-superficie-2: #f2f5f8; --c-superficie-3: #f2f5f8;
   --c-borda: #e4e9ee; --c-borda-forte: #c9d3dc; --c-texto: #172534; --c-texto-2: #647586; --c-texto-3: #6f8090;
-  --c-marca: #147dc0; --c-marca-suave: rgba(20, 125, 192, .1);
+  --c-marca: #0063aa; --c-marca-suave: rgba(0, 99, 170, .1);
   --c-acao: #f57c12; --c-acao-premido: #e06d08; --c-acao-suave: rgba(245, 124, 18, .12); --c-acao-marcador: #f57c12;
   --c-ok: #12875c; --c-ok-suave: #e3f5ee; --c-aviso: #b7791f; --c-aviso-suave: #fdf1dc; --c-erro: #d23f45; --c-erro-suave: #fbe7e8;
   --i3-fundo: #f7f9fb; --i3-sup: #ffffff; --i3-sup-2: #f2f5f8; --i3-borda: #e4e9ee; --i3-borda-forte: #c9d3dc;
   --i3-tinta: #172534; --i3-tinta-2: #4f6173; --i3-tinta-3: #647586;
-  --i3-azul: #147dc0; --i3-azul-suave: rgba(20, 125, 192, .1);
-  --azul-fundo: #147dc0;
+  --i3-azul: #0063aa; --i3-azul-suave: rgba(0, 99, 170, .1);
+  --azul-fundo: #0063aa;
 }
 [data-theme="dark"] .portal--noite, [data-theme="dark"] .portal--ini3 {
   --gp-topo: var(--g-barra); --gp-lado: #111820; --gp-lado-ativo: #2a3743; --gp-lado-tinta: #f3f6f8; --gp-lado-tinta-2: #b8c5d1;

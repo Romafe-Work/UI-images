@@ -276,7 +276,7 @@ html.barra-presa { overflow: hidden; }
 .bc-enc__campo { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--c-texto-2); }
 .bc-enc__campo small { font-weight: 400; color: var(--c-texto-3); }
 .bc-enc__campo :is(input, textarea) { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--c-borda-forte); border-radius: var(--r-md); background: var(--c-superficie); color: var(--c-texto); font: inherit; font-size: 14px; resize: vertical; }
-.bc-enc__campo :is(input, textarea):focus { outline: none; border-color: var(--gp-azul, #147dc0); box-shadow: 0 0 0 3px var(--c-marca-suave); }
+.bc-enc__campo :is(input, textarea):focus { outline: none; border-color: var(--gp-azul, #0063aa); box-shadow: 0 0 0 3px var(--c-marca-suave); }
 .bc-enc__erro { margin: 0; padding: 10px 12px; border-left: 3px solid var(--c-erro); border-radius: var(--r-md); background: color-mix(in srgb, var(--c-erro) 8%, transparent); font-size: 13px; }
 .bc-enc__feito { display: grid; justify-items: center; align-content: center; gap: 8px; flex: 1; padding: 24px; text-align: center; }
 .bc-enc__selo { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--c-ok) 15%, transparent); color: var(--c-ok); animation: bc-enc-selo 360ms cubic-bezier(.3, 1.4, .5, 1); }

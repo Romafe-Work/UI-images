@@ -22,8 +22,8 @@
 /* ---------- campos com ícone ---------- */
 .portal--lateral .campo__caixa { border-radius: var(--r-md); background: var(--c-superficie); transition: border-color 150ms ease, box-shadow 150ms ease; }
 .portal--lateral .campo__caixa .campo__chip:not(.campo__chip--pais) { border: 0 !important; background: transparent !important; color: var(--c-texto-3) !important; }
-.portal--lateral .campo__caixa:focus-within { border-color: var(--c-marca, #147dc0); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-marca, #147dc0) 22%, transparent); }
-.portal--lateral .campo__caixa:focus-within .campo__chip:not(.campo__chip--pais) { color: var(--c-marca, #147dc0) !important; }
+.portal--lateral .campo__caixa:focus-within { border-color: var(--c-marca, #0063aa); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-marca, #0063aa) 22%, transparent); }
+.portal--lateral .campo__caixa:focus-within .campo__chip:not(.campo__chip--pais) { color: var(--c-marca, #0063aa) !important; }
 .portal--lateral .campo__label { font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--c-texto-2); }
 
 /* ---------- cartões de filtros ---------- */
@@ -61,7 +61,7 @@
 .portal--lateral .cat5__passos > li:has(~ li > [aria-current]) > .cat2__passo { color: var(--c-texto); }
 .portal--lateral .cat5__passos > li:has(~ li > [aria-current]) > .cat2__passo::before {
   content: ""; width: 16px; height: 16px; flex: none; border-radius: 50%;
-  background: color-mix(in srgb, var(--c-marca, #147dc0) 22%, transparent);
+  background: color-mix(in srgb, var(--c-marca, #0063aa) 22%, transparent);
   -webkit-mask: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2 7 10.6l4.6-5' fill='none' stroke='%235aa9e6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-size: 16px; background-repeat: no-repeat;

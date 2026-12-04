@@ -8,8 +8,8 @@
   --e-fundo: #f3f6fa; --e-sup: #ffffff; --e-borda: #d9e2ec; --e-tinta: #0d2f6e; --e-tinta-2: #4a6690; --e-azul: var(--c-logotipo, #0063aa); --e-laranja: var(--c-acao, #ef7b10);
   display: grid; grid-template-columns: none; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 100vh; background: var(--e-fundo); color: var(--e-tinta);
 }
-[data-theme="dark"] .id.id-esc { --e-fundo: #07111f; --e-sup: #0d1b2e; --e-borda: #1e3150; --e-tinta: #f3f7fb; --e-tinta-2: #a3bad2; --e-azul: #4f9ae0; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .id.id-esc { --e-fundo: #07111f; --e-sup: #0d1b2e; --e-borda: #1e3150; --e-tinta: #f3f7fb; --e-tinta-2: #a3bad2; --e-azul: #4f9ae0; } }
+[data-theme="dark"] .id.id-esc { --e-fundo: #07111f; --e-sup: #0d1b2e; --e-borda: #1e3150; --e-tinta: #f3f7fb; --e-tinta-2: #a3bad2; --e-azul: #0063aa; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .id.id-esc { --e-fundo: #07111f; --e-sup: #0d1b2e; --e-borda: #1e3150; --e-tinta: #f3f7fb; --e-tinta-2: #a3bad2; --e-azul: #0063aa; } }
 
 .id-esc__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 40px; }
 .id-esc__romafe { /* (4 dez.) ela: «ROMAFE é só com aquele azul, não branco» — também no escuro */ position: relative; padding-bottom: 8px; font-size: 32px; color: var(--c-logotipo, #0063aa); }

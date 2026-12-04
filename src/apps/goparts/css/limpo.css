@@ -150,7 +150,7 @@
 .portal--lateral .portal__topo .portal__produto { font-size: 18px; }
 .portal--lateral .portal__topo .portal__risco { height: 24px; }
 .portal--lateral .portal__topo .procura { height: 44px; max-width: 580px; padding: 0 10px 0 16px; gap: 12px; }
-.portal--lateral .portal__topo .procura:focus-within { max-width: 620px; border-color: var(--gp-azul, #147dc0); box-shadow: 0 0 0 3px var(--c-marca-suave); }
+.portal--lateral .portal__topo .procura:focus-within { max-width: 620px; border-color: var(--gp-azul, #0063aa); box-shadow: 0 0 0 3px var(--c-marca-suave); }
 .portal--lateral .portal__topo .procura__lupa { width: 20px; height: 20px; }
 .portal--lateral .portal__topo .procura__campo { font-size: 15px; }
 .portal--lateral .portal__topo .procura__atalho { padding: 3px 8px; font-size: 12px; }
@@ -159,7 +159,7 @@
 .portal--lateral .portal__topo .portal__icone svg { width: 22px; height: 22px; stroke-width: 1.8; }
 @media (hover: hover) and (pointer: fine) { .portal--lateral .portal__topo .portal__icone:hover { background: var(--gp-lado-ativo, var(--c-superficie-2)); color: var(--c-texto); } }
 .portal--lateral .portal__topo .portal__icone:active { transform: scale(.94); }
-.portal--lateral .portal__topo .portal__icone:focus-visible, .portal--lateral .portal__topo .conta:focus-visible { outline: 2px solid var(--gp-azul, #147dc0); outline-offset: 2px; }
+.portal--lateral .portal__topo .portal__icone:focus-visible, .portal--lateral .portal__topo .conta:focus-visible { outline: 2px solid var(--gp-azul, #0063aa); outline-offset: 2px; }
 /* o selo do carrinho e o ponto dos avisos dentro do botão, sem tocar no vizinho */
 .portal--lateral .portal__topo [data-barra="carrinho"] { position: relative; margin-left: 4px; }
 .portal--lateral .portal__topo .portal__selo { top: 4px; right: 3px; min-width: 18px; height: 18px; font-size: 11px; line-height: 18px; }
@@ -198,9 +198,9 @@
 .fb-menu__seta { width: 16px; height: 16px; color: var(--c-texto-3); transition: transform 180ms ease; }
 .fb-menu.is-aberto .fb-menu__seta { transform: rotate(180deg); }
 @media (hover: hover) and (pointer: fine) { .fb-menu__btn:hover { border-color: var(--c-borda-forte); } }
-.fb-menu.is-ativo .fb-menu__btn { border-color: color-mix(in srgb, var(--gp-azul, #147dc0) 60%, var(--c-borda)); background: color-mix(in srgb, var(--gp-azul, #147dc0) 8%, var(--c-superficie)); }
+.fb-menu.is-ativo .fb-menu__btn { border-color: color-mix(in srgb, var(--gp-azul, #0063aa) 60%, var(--c-borda)); background: color-mix(in srgb, var(--gp-azul, #0063aa) 8%, var(--c-superficie)); }
 .fb-menu.is-ativo .fb-menu__btn b { color: var(--gp-azul-vivo, var(--gp-azul)); }
-.fb-menu__btn:focus-visible { outline: 2px solid var(--gp-azul, #147dc0); outline-offset: 2px; }
+.fb-menu__btn:focus-visible { outline: 2px solid var(--gp-azul, #0063aa); outline-offset: 2px; }
 .fb-menu__lista { position: absolute; z-index: 35; top: calc(100% + 6px); left: 0; min-width: 240px; padding: 6px; border: 1px solid var(--c-borda); border-radius: var(--r-md); background: var(--c-superficie); box-shadow: 0 12px 28px -12px rgba(0, 0, 0, .35); animation: fb-abre 180ms cubic-bezier(.22, 1, .36, 1); }
 @keyframes fb-abre { from { opacity: 0; transform: translateY(-4px); } }
 .fb-menu__lista > div { display: grid !important; gap: 2px; padding: 0 !important; border: 0 !important; background: none !important; }
@@ -208,7 +208,7 @@
 .fb-menu__lista :is(.ped4__est, .ped4__etapa-f) { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 38px; margin: 0; padding: 0 10px; border: 0 !important; border-radius: var(--r-md); background: none; box-shadow: none !important; color: var(--c-texto); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
 .fb-menu__lista :is(.ped4__est, .ped4__etapa-f) svg { width: 16px; height: 16px; color: var(--c-texto-3); }
 .fb-menu__lista :is(.ped4__est, .ped4__etapa-f):hover, .fb-menu__lista :is(.ped4__est, .ped4__etapa-f):focus-visible { background: var(--c-superficie-2); outline: none; }
-.fb-menu__lista :is(.ped4__est, .ped4__etapa-f)[aria-pressed="true"] { background: color-mix(in srgb, var(--gp-azul, #147dc0) 10%, transparent); color: var(--c-texto); font-weight: 700; }
+.fb-menu__lista :is(.ped4__est, .ped4__etapa-f)[aria-pressed="true"] { background: color-mix(in srgb, var(--gp-azul, #0063aa) 10%, transparent); color: var(--c-texto); font-weight: 700; }
 .fb-menu__lista :is(.ped4__est, .ped4__etapa-f)[aria-pressed="true"] svg { color: var(--gp-azul-vivo, var(--gp-azul)); }
 .fb-menu__lista .ped4__est-n { justify-self: end; min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--c-superficie-2); font-size: 12px; font-weight: 600; color: var(--c-texto-2); text-align: center; }
 .fb .ped4__barra-f .ped4__filtros-abrir { height: 40px; }
