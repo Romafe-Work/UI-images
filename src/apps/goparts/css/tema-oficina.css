@@ -169,3 +169,55 @@
 :root:root .portal--lateral :is(.g9-cabeca, .p9-cabeca, .c9-cabeca, .o9-cabeca, .hx__cabeca) :is(.gar__titulo, .hx__titulo) { margin: 0; font-size: 40px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
 :root:root .portal--lateral :is(.g9-cabeca, .p9-cabeca, .c9-cabeca, .o9-cabeca, .hx__cabeca) :is(.gar__sub, .hx__sub) { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--tf-tinta-2, var(--c-texto-2)); }
 :root:root .portal--lateral main.hx { padding-top: 28px; }
+
+/* =========================================================
+   (4 dez. 2026) Escuro prático. Ela: «o dark mode ainda está feio, mal se percebe as coisas e quero que seja algo
+   mais prático»; escolheu «Azul só nas ações». Era quase tudo azul sobre quase-preto (#07090f), por isso nada se
+   destacava. Agora:
+   - fundo azul-ardósia escuro (#0e1520), cartões #162030 e bordas que se veem (#2b3a50);
+   - menu, títulos e cabeçalhos de tabela em branco ou cinzento-azulado; o ativo continua laranja;
+   - azul (#6aaee3) só no que se clica: números dos documentos, ligações, ícones de estado; botões a laranja.
+   Isto substitui, no escuro, o menu no azul do logótipo (4 dez., manhã). O claro fica igual.
+   ========================================================= */
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
+  --tf-fundo: #0e1520; --tf-sup: #162030; --tf-sup-2: #1d2939; --tf-borda: #2b3a50; --tf-borda-forte: #3d5070;
+  --tf-tinta: #eef3f9; --tf-tinta-2: #b4c4d8; --tf-tinta-3: #93a7c0;
+  --tf-azul-t: #6aaee3; --tf-azul-suave: #13304f; --tf-azul-suave-2: #1b4470;
+  --gp-topo: #111a26; --gp-lado: #111a26; --g-barra: #111a26;
+}
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .mtc-sec { --mtc-azul: var(--tf-azul-t); }
+/* menu: texto claro, ícones mais apagados; o ativo continua laranja */
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher),
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher) :is(.lado__rotulo, .lado__sub, small) { color: var(--tf-tinta-2); }
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher) > svg { color: var(--tf-tinta-3); }
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled),
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled) :is(.lado__rotulo, .lado__sub, small, svg) { color: var(--tf-tinta); }
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .lado { background: var(--gp-lado); }
+/* títulos e cabeçalhos: branco e cinzento-azulado, não azul */
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t) { color: var(--tf-tinta); }
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) thead th { color: var(--tf-tinta-3); background: var(--tf-sup-2); border-bottom-color: var(--tf-borda-forte); }
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .o9-ind b { color: var(--tf-tinta); }
+/* o que se clica: azul claro, legível */
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.o9-num, .o9-num:hover, .d9-est--curso, .o9-est svg, .d9-est--curso svg, .mt__mais, .mt__mais svg, .mt__anim, .mt__anim span, .mt__anim svg) { color: var(--tf-azul-t); }
+@media (prefers-color-scheme: dark) {
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
+  --tf-fundo: #0e1520; --tf-sup: #162030; --tf-sup-2: #1d2939; --tf-borda: #2b3a50; --tf-borda-forte: #3d5070;
+  --tf-tinta: #eef3f9; --tf-tinta-2: #b4c4d8; --tf-tinta-3: #93a7c0;
+  --tf-azul-t: #6aaee3; --tf-azul-suave: #13304f; --tf-azul-suave-2: #1b4470;
+  --gp-topo: #111a26; --gp-lado: #111a26; --g-barra: #111a26;
+}
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .mtc-sec { --mtc-azul: var(--tf-azul-t); }
+/* menu: texto claro, ícones mais apagados; o ativo continua laranja */
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher),
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher) :is(.lado__rotulo, .lado__sub, small) { color: var(--tf-tinta-2); }
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher) > svg { color: var(--tf-tinta-3); }
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled),
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled) :is(.lado__rotulo, .lado__sub, small, svg) { color: var(--tf-tinta); }
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .lado { background: var(--gp-lado); }
+/* títulos e cabeçalhos: branco e cinzento-azulado, não azul */
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t) { color: var(--tf-tinta); }
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) thead th { color: var(--tf-tinta-3); background: var(--tf-sup-2); border-bottom-color: var(--tf-borda-forte); }
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .o9-ind b { color: var(--tf-tinta); }
+/* o que se clica: azul claro, legível */
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.o9-num, .o9-num:hover, .d9-est--curso, .o9-est svg, .d9-est--curso svg, .mt__mais, .mt__mais svg, .mt__anim, .mt__anim span, .mt__anim svg) { color: var(--tf-azul-t); }
+}
