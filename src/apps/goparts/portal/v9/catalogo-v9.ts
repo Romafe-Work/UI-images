@@ -80,7 +80,7 @@ const irF = (familia: string, extra = '') => `data-c9-ir="${esc(JSON.stringify({
    ========================================================= */
 export type Modo = 'entrada' | 'familia' | 'marca' | 'aplicacao' | 'mapa';
 export type EstadoC9 = { modo: Modo; area?: string; familia?: string; serie?: string; marca?: string; aplicacao?: string; pessoal: boolean };
-const MODOS: [Modo, string, string][] = [['familia', 'Por família', layers], ['marca', 'Por marca', tag], ['aplicacao', 'Por aplicação', wrench], ['mapa', 'Explorar catálogo', gitFork]];
+const MODOS: [Modo, string, string][] = [['familia', 'Por família', layers], ['marca', 'Por marca', tag], ['aplicacao', 'Por aplicação', wrench], ['mapa', 'Mapa do catálogo', gitFork]];
 export const CatalogExplorer = (e: EstadoC9) => `<div class="c9-modos" role="tablist" aria-label="Explorar o catálogo">${MODOS.map(([k, t, ic]) => `<button type="button" role="tab" class="c9-modo" data-c9-modo="${k}" aria-selected="${e.modo === k}" tabindex="${e.modo === k || (e.modo === 'entrada' && k === 'familia') ? 0 : -1}">${L(ic)}${t}</button>`).join('')}</div>`;
 export function CatalogBreadcrumbs(e: EstadoC9): string {
   const passos: [string, string][] = [['Catálogo', JSON.stringify({ modo: 'entrada' })]];
@@ -92,7 +92,7 @@ export function CatalogBreadcrumbs(e: EstadoC9): string {
   }
   if (e.modo === 'marca') { passos.push(['Marcas', JSON.stringify({ modo: 'marca' })]); if (e.marca) passos.push([e.marca, JSON.stringify({ modo: 'marca', marca: e.marca })]); if (e.marca && e.familia) passos.push([e.familia, JSON.stringify({ modo: 'marca', marca: e.marca, familia: e.familia })]); }
   if (e.modo === 'aplicacao') { passos.push(['Soluções por aplicação', JSON.stringify({ modo: 'aplicacao' })]); if (e.aplicacao) passos.push([SOLUCOES_DEMO.find((s) => s.id === e.aplicacao)?.nome ?? e.aplicacao, JSON.stringify({ modo: 'aplicacao', aplicacao: e.aplicacao })]); }
-  if (e.modo === 'mapa') passos.push(['Explorar catálogo', JSON.stringify({ modo: 'mapa' })]);
+  if (e.modo === 'mapa') passos.push(['Mapa do catálogo', JSON.stringify({ modo: 'mapa' })]);
   if (passos.length === 1) return '';  /* (4 dez.) na entrada só diria «Catálogo», que já é o título */
   return `<nav class="c9-migalhas" aria-label="Onde está"><ol>${passos.map(([t, j], i) => `<li>${i === passos.length - 1 ? `<span aria-current="page">${esc(t)}</span>` : `<button type="button" data-c9-ir="${esc(j)}">${esc(t)}</button>`}</li>`).join('')}</ol></nav>`;
 }
@@ -107,7 +107,7 @@ export function CategoryShowcase(pessoal: boolean): string {
     return `<article class="c9-bloco" style="--i:${i}" data-c9-area="${esc(a.id)}">
       <button type="button" class="c9-bloco__abrir" data-c9-ir="${esc(JSON.stringify({ modo: 'familia', area: a.id }))}" aria-label="Abrir ${esc(a.nome)}">
         <span class="c9-bloco__img" aria-hidden="true">${ilustracao(fs[0])}</span>
-        <span class="c9-bloco__txt"><span class="c9-bloco__n">${n(total, 'artigo', 'artigos')} · ${n(fs.length, 'família', 'famílias')}</span><b class="c9-bloco__t">${esc(a.nome)}</b><span class="c9-bloco__d">${esc(a.descricao)}</span>${pessoal && pc ? `<span class="c9-bloco__eu">${L(ICONES.history)}A sua empresa compra aqui</span>` : ''}</span>
+        <span class="c9-bloco__txt"><span class="c9-bloco__n">${n(total, 'artigo', 'artigos')} · ${n(fs.length, 'família', 'famílias')}</span><b class="c9-bloco__t">${esc(a.nome)}</b><span class="c9-bloco__d">${esc(a.descricao)}</span>${pessoal && pc ? `<span class="c9-bloco__eu">${L(ICONES.history)}Compra habitual</span>` : ''}</span>
       </button>
       <ul class="c9-bloco__fams" role="list">${fs.map((f) => `<li><button type="button" class="c9-sub" ${irF(f)}>${esc(f)}<small>${hierarquia.artigos({ familia: f }).length}</small></button></li>`).join('')}</ul>
     </article>`;
@@ -116,7 +116,7 @@ export function CategoryShowcase(pessoal: boolean): string {
   const usadas = new Set(S.historico.maisCompradas(50).map((x) => x.artigo.fabricante));
   const habituais = S.historico.maisCompradas(4).map((x) => x.artigo);
   return `<div class="c9-entrada">
-    <section class="c9-mosaico" aria-label="Áreas do catálogo">${areas.map(bloco).join('')}</section>
+    <section class="c9-areas" aria-labelledby="c9-a-t"><header><h2 class="c9-h" id="c9-a-t">Áreas do catálogo</h2></header><div class="c9-mosaico">${areas.map(bloco).join('')}</div></section>
     ${pessoal && habituais.length ? `<section class="c9-pessoal" aria-labelledby="c9-p-t"><header><h2 class="c9-h" id="c9-p-t">${L(building)}Habitualmente adquiridos pela sua empresa</h2><p class="g9-sub">Das encomendas da conta.</p></header><div class="c9-cartoes">${habituais.map((a, i) => AssistantProductCard(a, { compacto: true, i })).join('')}</div></section>` : ''}
     <div class="c9-faixas">
       <section class="c9-faixa c9-faixa--marcas" aria-labelledby="c9-m-t"><header><h2 class="c9-h" id="c9-m-t">Marcas</h2><button type="button" class="mt__mais" data-c9-modo="marca">Todas as marcas${L(ICONES.arrowRight)}</button></header>
