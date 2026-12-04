@@ -86,3 +86,15 @@
 :root:root .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher) :is(.lado__rotulo, .lado__sub, small, svg) { color: var(--c-logotipo, #0063aa); }
 :root:root .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled),
 :root:root .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled) :is(.lado__rotulo, .lado__sub, small, svg) { color: color-mix(in srgb, var(--c-logotipo, #0063aa) 70%, #ffffff); }
+
+/* (4 dez.) ela: «mal se lê em dark mode» — no escuro, o menu usa o azul do logótipo mais claro (~7:1 em vez de ~3:1) */
+:root:root[data-theme="dark"] .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher),
+:root:root[data-theme="dark"] .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher) :is(.lado__rotulo, .lado__sub, small, svg) { color: #5aa0d8; }
+:root:root[data-theme="dark"] .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled),
+:root:root[data-theme="dark"] .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled) :is(.lado__rotulo, .lado__sub, small, svg) { color: #a9cdea; }
+@media (prefers-color-scheme: dark) {
+  :root:root:not([data-theme="light"]) .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher),
+  :root:root:not([data-theme="light"]) .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher) :is(.lado__rotulo, .lado__sub, small, svg) { color: #5aa0d8; }
+  :root:root:not([data-theme="light"]) .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled),
+  :root:root:not([data-theme="light"]) .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled) :is(.lado__rotulo, .lado__sub, small, svg) { color: #a9cdea; }
+}

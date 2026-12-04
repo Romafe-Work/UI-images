@@ -17,7 +17,7 @@
    O assistente antigo (o botão redondo de todos os ecrãs) não aparece na V9: o Bot Peça a Peça toma o lugar dele.
    ========================================================= */
 import { servicosDemo as S, type Recomendacao } from './servicos';
-import { ProductRecommendations, QuickReorder, CompatibleParts, ProductBundle, SmartSearch, PartsAssistant, AssistantProductCard, seloDemo, L, ICONES, esc } from './componentes';
+import { ProductRecommendations, QuickReorder, ProductBundle, SmartSearch, PartsAssistant, AssistantProductCard, seloDemo, L, ICONES, esc } from './componentes';
 import { CONJUNTO_DEMO } from './dados-demo';
 import { destaquesHtml } from '../pesquisa-destaques';
 import { REFERENCIAS } from '../catalogo-dados';
@@ -51,7 +51,8 @@ export function heroiV9(ola: string, _conta: string): string {
 type Modulo = { id: string; peso: number; html: string; largo?: boolean };
 function modulos(): Modulo[] {
   const compras: Recomendacao[] = S.relacoes.comBaseNasCompras(3);
-  /* (tarde) os módulos não têm «largo»: as duas colunas ficam com alturas parecidas */
+  /* (tarde) os módulos não têm «largo»: as duas colunas ficam com alturas parecidas
+     (4 dez.) a garagem perde a caixa «Ainda não temos dados de compatibilidade…»: cada linha já leva ao catálogo */
   const garagem = S.equipamentos.lista();
   const marcas = new Set(S.historico.maisCompradas(20).map((x) => x.artigo.fabricante));
   const novidades = S.novidades.filter((n) => marcas.has(n.marca));
@@ -59,8 +60,7 @@ function modulos(): Modulo[] {
     { id: 'reorder', peso: S.historico.maisCompradas(4).length >= 2 ? 90 : 0, html: QuickReorder(S, 3) },
     { id: 'compras', peso: compras.length >= 2 ? 80 : 0, html: ProductRecommendations('Com base nas suas compras', 'O que acompanha os artigos que a sua empresa compra', compras, { id: 'v9-compras-t', icone: ICONES.history, compacto: true }) },
     { id: 'garagem', peso: garagem.length ? 60 : 0, html: `<section class="v9-gar" aria-labelledby="v9-gar-t"><header class="v9-mod__cabeca"><h3 class="v9-mod__t" id="v9-gar-t">Os seus equipamentos</h3><p class="v9-mod__sub">${L(carFront)}Da sua garagem · ${garagem.length} ${garagem.length === 1 ? 'veículo' : 'veículos'}</p></header>
-      <ul class="v9-gar__lista" role="list">${garagem.map((g, i) => `<li style="--i:${i}"><button type="button" class="v9-gar__item" data-pecas-matricula="${esc(g.matricula ?? '')}"><span class="ini4__matricula">${esc(g.matricula ?? '')}</span><span><b>${esc(g.nome)}</b><small>Ver peças compatíveis no catálogo</small></span>${L(ICONES.arrowRight, 'mt__seta')}</button></li>`).join('')}</ul>
-      ${CompatibleParts(S, { equipamento: garagem[0] })}</section>` },
+      <ul class="v9-gar__lista" role="list">${garagem.map((g, i) => `<li style="--i:${i}"><button type="button" class="v9-gar__item" data-pecas-matricula="${esc(g.matricula ?? '')}"><span class="ini4__matricula">${esc(g.matricula ?? '')}</span><span><b>${esc(g.nome)}</b><small>Ver peças compatíveis no catálogo</small></span>${L(ICONES.arrowRight, 'mt__seta')}</button></li>`).join('')}</ul></section>` },
     { id: 'destaques', peso: 50, largo: true, html: destaquesHtml() },
     { id: 'novidades', peso: novidades.length ? 30 : 0, html: `<section class="v9-nov" aria-labelledby="v9-nov-t"><header class="v9-mod__cabeca"><h3 class="v9-mod__t" id="v9-nov-t">Novidades das marcas que usa</h3><p class="v9-mod__sub">${L(tag)}${[...marcas].join(', ')} ${seloDemo()}</p></header>
       <ul class="v9-nov__lista" role="list">${novidades.map((n, i) => `<li style="--i:${i}"><button type="button" class="v9-nov__item" data-mt-pesquisar="${esc(n.marca + ' ' + n.titulo)}" data-mt-modo="2"><span class="v9-nov__marca">${esc(n.marca)}</span><b>${esc(n.titulo)}</b><small>${esc(n.texto)}</small></button></li>`).join('')}</ul></section>` },

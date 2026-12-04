@@ -44,8 +44,10 @@
 }
 
 /* ---------- tokens: escuro (azul-marinho ROMAFE liso; nunca preto nem cinzento) ---------- */
+/* (4 dez.) ela: «mal se lê em dark mode». O azul do logótipo (#0063aa) em fundo escuro dá ~3:1; o texto azul
+   (--tf-azul-t) passa a #5aa0d8, o mesmo azul mais claro (~7:1). Botões, logótipo e fundos ficam #0063aa. */
 :root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
-  --tf-azul: #0063aa; --tf-azul-t: #0063aa; --tf-azul-vivo: #0063aa; --tf-azul-premido: #004f88; --tf-azul-suave: #0b2440; --tf-azul-suave-2: #0f3a63;
+  --tf-azul: #0063aa; --tf-azul-t: #5aa0d8; --tf-azul-vivo: #0063aa; --tf-azul-premido: #004f88; --tf-azul-suave: #0b2440; --tf-azul-suave-2: #0f3a63;
   --tf-laranja-t: #ff9a45; --tf-laranja-suave: #4a3018; --tf-aviso-t: #ffc94d; --tf-aviso-suave: #45360c;
   --tf-fundo: #07090f; --tf-sup: #10141f; --tf-sup-2: #171d2c; --tf-borda: #242d42; --tf-borda-forte: #34405c;
   --tf-tinta: #f3f7fb; --tf-tinta-2: #c3d4e6; --tf-tinta-3: #a3bad2;
@@ -60,7 +62,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
-    --tf-azul: #0063aa; --tf-azul-t: #0063aa; --tf-azul-vivo: #0063aa; --tf-azul-premido: #004f88; --tf-azul-suave: #0b2440; --tf-azul-suave-2: #0f3a63;
+    --tf-azul: #0063aa; --tf-azul-t: #5aa0d8; --tf-azul-vivo: #0063aa; --tf-azul-premido: #004f88; --tf-azul-suave: #0b2440; --tf-azul-suave-2: #0f3a63;
     --tf-laranja-t: #ff9a45; --tf-laranja-suave: #4a3018; --tf-aviso-t: #ffc94d; --tf-aviso-suave: #45360c;
     --tf-fundo: #07090f; --tf-sup: #10141f; --tf-sup-2: #171d2c; --tf-borda: #242d42; --tf-borda-forte: #34405c;
     --tf-tinta: #f3f7fb; --tf-tinta-2: #c3d4e6; --tf-tinta-3: #a3bad2;

@@ -445,3 +445,39 @@ html[data-animacoes="nao"] .v9-esq__l, html[data-animacoes="nao"] .v9-msg--esper
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) { --v9-fundo: #141a21; --v9-luz: rgba(58, 154, 216, .12); --v9-grelha: rgba(120, 160, 200, .045); } }
 /* os módulos e o conjunto ganham um contorno um pouco mais firme sobre a quadrícula */
 .portal--v9 :is(.v9-mod, .v9-conj) { box-shadow: 0 1px 2px rgb(13 21 32 / .04); }
+
+/* =========================================================
+   (4 dez. 2026) Início: um só nível de caixa.
+   Ela: «muitos cards com cards». Os módulos de «Para a sua empresa» deixam de ser cartões (ficam título + lista
+   com linhas), os artigos dentro deles deixam de ser cartões, e no conjunto só o painel tem moldura: as três
+   peças, as imagens e as notas técnicas ficam soltas. Só no Início: o bot usa os mesmos cartões e fica igual.
+   ========================================================= */
+.portal--v9 .v9-empresa__grelha { gap: 28px 48px; }
+.portal--v9 .v9-empresa .v9-mod { padding: 20px 0 0; border: 0; border-top: 2px solid var(--i3-borda-forte); border-radius: 0; background: none; box-shadow: none; }
+.portal--v9 .v9-empresa__mais { gap: 28px 48px; }
+.v9-empresa .v9-recs__lista { gap: 0; }
+.v9-empresa .v9-pc { padding: 12px 0; border: 0; border-top: 1px solid var(--i3-borda); border-radius: 0; background: none; box-shadow: none; transform: none; }
+.v9-empresa .v9-recs__lista > .v9-pc:first-child { border-top: 0; padding-top: 0; }
+.v9-empresa .v9-pc:hover { transform: none; box-shadow: none; border-color: var(--i3-borda); }
+.v9-empresa .v9-pc:hover .v9-pc__ref { text-decoration: underline; text-underline-offset: 3px; }
+.v9-empresa .v9-pc .v9-razao { margin-top: 0; padding-top: 0; border-top: 0; }
+.v9-empresa .v9-reorder__pe { padding-top: 12px; }
+.v9-empresa .v9-reorder__tudo.btn { min-height: 40px; padding: 4px 0; border: 0; background: none; }
+.v9-empresa .v9-reorder__tudo.btn:hover .btn__rotulo > :first-child { text-decoration: underline; text-underline-offset: 3px; }
+
+/* o conjunto: só o painel tem moldura */
+.portal--v9 .v9-conj { box-shadow: none; }
+.v9-conj::before { content: none; }
+.v9-conj__cartao { padding: 0; border: 0; border-radius: 0; background: none; }
+.v9-conj__cartao:hover { transform: none; box-shadow: none; }
+.v9-conj__cartao:hover .v9-conj__ref { text-decoration: underline; text-underline-offset: 3px; }
+.v9-conj__visto { top: 0; right: 0; }
+.v9-conj__img { background: none; }
+/* sem caixa à volta das imagens, a linha tracejada passava por cima delas: os «+» chegam para ligar as peças */
+.v9-conj__eixo::before { content: none; }
+.v9-conj__porque { padding: 0; }
+.v9-conj__porque .v9-razao__ev { padding: 0; border: 0; font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--i3-tinta-2); }
+
+@media (max-width: 1100px) {
+  .portal--v9 .v9-empresa__grelha { grid-template-columns: 1fr; }
+}
