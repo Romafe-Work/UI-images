@@ -44,7 +44,7 @@ function medir(raizes: HTMLElement[]): Caixa[] {
       if (el.parentElement?.closest(folha)) return; // o ícone de um botão vai com o botão
       const r = el.getBoundingClientRect(); if (!r.width) return;
       const cs = getComputedStyle(el);
-      if (cs.display === 'none' || el.closest('[hidden]')) return;
+      if (cs.display === 'none' || el.closest('[hidden]') || invisivel(el, raiz)) return;
       /* desenhos de fundo (a rota, o carro em traço) não viram um bloco cinzento a tapar o cartão */
       if (el.matches('svg, canvas') && r.width * r.height > 60000) { if (dentro(r)) fundos.push({ x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, r: 'var(--r-md)', fundo: true }); return; }
       leaves.push({ r, raio: el.matches('svg') && r.width < 28 ? '50%' : cs.borderRadius && cs.borderRadius !== '0px' ? cs.borderRadius : 'var(--r-md)' });
@@ -56,7 +56,7 @@ function medir(raizes: HTMLElement[]): Caixa[] {
     const rg = document.createRange(), linhas: DOMRect[] = [];
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
       const p = n.parentElement!; const cs = getComputedStyle(p);
-      if (cs.display === 'none' || p.closest('[hidden]')) continue;
+      if (cs.display === 'none' || p.closest('[hidden]') || invisivel(p, raiz)) continue;
       rg.selectNodeContents(n);
       for (const r of Array.from(rg.getClientRects())) {
         if (r.width < 2) continue;
@@ -67,10 +67,19 @@ function medir(raizes: HTMLElement[]): Caixa[] {
       }
     }
     /* uma barra por linha, mais baixa que a linha (o ar entre linhas fica à vista) */
-    for (const r of linhas) { const h = Math.max(6, Math.min(r.height * .5, 18)), y = r.top + (r.height - h) / 2; add(new DOMRect(r.left, y, r.width, h), '999px'); }
+    /* (4 dez.) cantos de texto e um pouco mais finas (esqueletos.css) */
+    for (const r of linhas) { const h = Math.max(6, Math.min(r.height * .44, 16)), y = r.top + (r.height - h) / 2; add(new DOMRect(r.left, y, r.width, h), '5px'); }
   }
   /* os desenhos grandes ficam como um painel suave por baixo das barras (não contam para os choques) */
   return [...fundos.slice(0, 3), ...caixas];
+}
+
+/** (4 dez.) o que está no DOM mas não se vê (um painel fechado a opacidade 0, o conteúdo de um <details> fechado)
+    não entra no esqueleto: dava caixas fantasma (a lista dos Acontecimentos dos Pedidos, no meio do ecrã) */
+function invisivel(el: Element, raiz: Element): boolean {
+  if (el.closest('details:not([open])') && !el.closest('summary')) return true;
+  for (let e: Element | null = el; e && e !== raiz; e = e.parentElement) { const c = getComputedStyle(e); if (c.opacity === '0' || c.visibility === 'hidden' && !e.matches('button, .btn, input, select, textarea, img, svg, canvas, video, [role="button"], .chip, kbd')) return true; }
+  return false;
 }
 
 let acabar: (() => void) | null = null;
@@ -91,7 +100,7 @@ function desenhar(portal: HTMLElement, raizes: HTMLElement[]): void {
   const camada = document.createElement('div');
   camada.className = 'esq-camada' + (quieto() ? ' esq-camada--quieta' : '');
   camada.setAttribute('aria-hidden', 'true');
-  const pintar = (cx: Caixa[]) => { camada.innerHTML = cx.map((c) => `<span class="esq-camada__b${c.fundo ? ' esq-camada__b--fundo' : ''}" style="left:${c.x.toFixed(1)}px;top:${c.y.toFixed(1)}px;width:${c.w.toFixed(1)}px;height:${c.h.toFixed(1)}px;border-radius:${c.r};animation-delay:${Math.round(c.y / 6)}ms"></span>`).join(''); };
+  const pintar = (cx: Caixa[]) => { camada.innerHTML = cx.map((c) => `<span class="esq-camada__b${c.fundo ? ' esq-camada__b--fundo' : ''}" style="--d:${Math.min(320, Math.max(0, Math.round((c.y - scrollY - 70) / 2.5)))};left:${c.x.toFixed(1)}px;top:${c.y.toFixed(1)}px;width:${c.w.toFixed(1)}px;height:${c.h.toFixed(1)}px;border-radius:${c.r};animation-delay:${Math.round(c.y / 6)}ms"></span>`).join(''); };
   pintar(caixas);
   document.body.appendChild(camada);
   portal.setAttribute('aria-busy', 'true');
@@ -100,6 +109,9 @@ function desenhar(portal: HTMLElement, raizes: HTMLElement[]): void {
   const obs = new MutationObserver(() => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; if (!feito) pintar(medir(raizes)); }); });
   raizes.forEach((r) => obs.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }));
   let feito = false;
+  /* (4 dez.) a transição entre ecrãs mexe no layout nos primeiros quadros (as grelhas assentam depois): volta a medir
+     quando assenta, senão ficavam caixas fantasma (os indicadores em coluna no meio do ecrã) */
+  [140, 320].forEach((ms) => window.setTimeout(() => { if (!feito) pintar(medir(raizes)); }, ms));
   const fim = () => {
     if (feito) return; feito = true; acabar = null; obs.disconnect(); cancelAnimationFrame(pedido);
     portal.removeAttribute('aria-busy');

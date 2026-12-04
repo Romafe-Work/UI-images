@@ -45,8 +45,8 @@ export function opcoesAnimacao(escolhida: string): string {
   const grupos = Array.from(new Set(ANIMACOES.map((a) => a.grupo)));
   return grupos.map((g) => `<optgroup label="${g}">${ANIMACOES.filter((a) => a.grupo === g).map((a) => `<option value="${a.id}" title="${a.descricao}"${a.id === escolhida ? ' selected' : ''}>${a.nome}</option>`).join('')}</optgroup>`).join('');
 }
-const PADRAO = 'empurrar';
-const CHAVE = 'romafe:demo:animacao';
+const PADRAO = 'instantaneo';
+const CHAVE = 'romafe:demo:animacao:v2';
 
 export function animacaoGuardada(): string {
   try { return localStorage.getItem(CHAVE) || PADRAO; } catch { return PADRAO; }
@@ -106,7 +106,8 @@ let emCurso = '';
 export function iniciar(): void {
   if (ler('demo') !== '1') return;
   document.body.classList.add('demo');
-  const inicial = ANIMACOES.some((a) => a.id === ler('anim')) ? ler('anim') : animacaoGuardada();
+  /* 3 dez.: ela pediu sem transições entre páginas — troca sempre instantânea (o anim= do link fica ignorado) */
+  const inicial = 'instantaneo';
   raiz.dataset.anim = inicial;
 
   /* a versão com que cada ecrã foi aberto: ao voltar a ele, volta a essa
@@ -178,7 +179,7 @@ export function iniciar(): void {
   barra.setAttribute('aria-label', 'Demonstração');
   barra.innerHTML = `
     <span class="demo-barra__marca">${I('<polygon points="6 4 20 12 6 20 6 4"/>')}Demonstração</span>
-    <label class="demo-barra__anim"><span>Animação</span>
+    <label class="demo-barra__anim" style="display:none"><span>Animação</span>
       <select class="demo-barra__select">${opcoesAnimacao(inicial)}</select>
     </label>
     <button type="button" class="demo-barra__botao" data-demo="ant">${I('<path d="m15 5-7 7 7 7"/>')}<span>Anterior</span></button>

@@ -1,0 +1,94 @@
+/* =========================================================
+   PEÇA A PEÇA — tema ROMAFE (3 dez. 2026)
+   Ela: «quero mudar o tema de cores, algo que seja mais ROMAFE», «melhora o bg, detesto quadrados» e, nos
+   quatro modos da pesquisa, «o laranja e azul que tínhamos antes».
+   As cores da marca que já estavam no código: o azul do logótipo #0063AA, o azul-marinho da entrada #012338
+   e o laranja das ações #F58220. Escuro: camadas de azul-marinho (em vez da ardósia cinzenta). Claro: brancos
+   azulados com o mesmo azul. O fundo deixa a quadrícula: uma luz azul por trás do topo e um calor laranja muito
+   leve em baixo, parados. Carregado por último, só nos ecrãs V9 (.portal--v9 / .portal--fundo9).
+   ========================================================= */
+
+/* ---------- tokens: claro ---------- */
+:root .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
+  --rf-azul: #0063aa; --rf-azul-vivo: #0a74c4; --rf-marinho: #012338; --rf-laranja: #f58220; --rf-laranja-mais: #ff9a45;
+  --gp-azul: var(--rf-azul); --gp-azul-vivo: var(--rf-azul); --gp-laranja: var(--rf-laranja);
+  --gp-topo: #ffffff; --gp-lado: #f5f9fc; --gp-lado-ativo: #e3eef8; --gp-lado-tinta: #0b2236; --gp-lado-tinta-2: #4a627a;
+  --c-portal-fundo: #f3f7fb; --c-superficie: #ffffff; --c-superficie-2: #eef4fa; --c-superficie-3: #eef4fa;
+  --c-borda: #d9e5f0; --c-borda-forte: #b9cde0; --c-texto: #0b2236; --c-texto-2: #4a627a; --c-texto-3: #5d7389;
+  --c-marca: var(--rf-azul); --c-marca-suave: rgba(0, 99, 170, .1);
+  --c-acao: var(--rf-laranja); --c-acao-premido: #e06d08; --c-acao-suave: rgba(245, 130, 32, .12); --c-acao-marcador: var(--rf-laranja);
+  --i3-fundo: #f3f7fb; --i3-sup: #ffffff; --i3-sup-2: #eef4fa; --i3-borda: #d9e5f0; --i3-borda-forte: #b9cde0;
+  --i3-tinta: #0b2236; --i3-tinta-2: #4a627a; --i3-tinta-3: #5d7389;
+  --i3-azul: var(--rf-azul); --i3-azul-suave: rgba(0, 99, 170, .1);
+  --v9-azul: var(--rf-azul); --v9-azul-t: var(--rf-azul); --v9-azul-suave: rgba(0, 99, 170, .09); --v9-traco: rgba(0, 99, 170, .08);
+  --v9-acao: var(--rf-laranja);
+  --v9-fundo: #f3f7fb; --v9-luz: rgba(0, 99, 170, .12); --v9-calor: rgba(245, 130, 32, .06);
+}
+
+/* ---------- tokens: escuro (azul-marinho ROMAFE) ---------- */
+[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
+  --gp-azul-vivo: #3d9be0;
+  --gp-topo: #021d30; --gp-lado: #021a2b; --gp-lado-ativo: #0d3150; --gp-lado-tinta: #f2f6fa; --gp-lado-tinta-2: #a9bfd4;
+  --g-fundo: #04192a; --g-barra: #021d30; --g-sup: #0a253b; --g-sup-2: #0e2d47; --g-borda: #173c5c; --g-borda-forte: #255179;
+  --g-tinta: #f2f6fa; --g-tinta-2: #b4c7d9; --g-tinta-3: #8ea8c0; --g-azul: var(--rf-azul); --g-azul-tinta: #5cb0ea; --g-azul-suave: rgba(0, 99, 170, .26);
+  --c-portal-fundo: #04192a; --c-superficie: #0a253b; --c-superficie-2: #0e2d47; --c-superficie-3: #0e2d47;
+  --c-borda: #173c5c; --c-borda-forte: #255179; --c-texto: #f2f6fa; --c-texto-2: #b4c7d9; --c-texto-3: #8ea8c0;
+  --c-marca: #3d9be0; --c-marca-suave: rgba(0, 99, 170, .26);
+  --c-acao: var(--rf-laranja); --c-acao-premido: var(--rf-laranja-mais);
+  --i3-fundo: #04192a; --i3-sup: #0a253b; --i3-sup-2: #0e2d47; --i3-borda: #173c5c; --i3-borda-forte: #255179;
+  --i3-tinta: #f2f6fa; --i3-tinta-2: #b4c7d9; --i3-tinta-3: #8ea8c0;
+  --i3-azul: #5cb0ea; --i3-azul-suave: rgba(0, 99, 170, .26);
+  --v9-azul-t: #5cb0ea; --v9-azul-suave: rgba(0, 99, 170, .26); --v9-traco: rgba(92, 176, 234, .1);
+  --v9-fundo: #04192a; --v9-luz: rgba(0, 99, 170, .42); --v9-calor: rgba(245, 130, 32, .07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
+    --gp-azul-vivo: #3d9be0;
+    --gp-topo: #021d30; --gp-lado: #021a2b; --gp-lado-ativo: #0d3150; --gp-lado-tinta: #f2f6fa; --gp-lado-tinta-2: #a9bfd4;
+    --g-fundo: #04192a; --g-barra: #021d30; --g-sup: #0a253b; --g-sup-2: #0e2d47; --g-borda: #173c5c; --g-borda-forte: #255179;
+    --g-tinta: #f2f6fa; --g-tinta-2: #b4c7d9; --g-tinta-3: #8ea8c0; --g-azul: var(--rf-azul); --g-azul-tinta: #5cb0ea; --g-azul-suave: rgba(0, 99, 170, .26);
+    --c-portal-fundo: #04192a; --c-superficie: #0a253b; --c-superficie-2: #0e2d47; --c-superficie-3: #0e2d47;
+    --c-borda: #173c5c; --c-borda-forte: #255179; --c-texto: #f2f6fa; --c-texto-2: #b4c7d9; --c-texto-3: #8ea8c0;
+    --c-marca: #3d9be0; --c-marca-suave: rgba(0, 99, 170, .26);
+    --c-acao: var(--rf-laranja); --c-acao-premido: var(--rf-laranja-mais);
+    --i3-fundo: #04192a; --i3-sup: #0a253b; --i3-sup-2: #0e2d47; --i3-borda: #173c5c; --i3-borda-forte: #255179;
+    --i3-tinta: #f2f6fa; --i3-tinta-2: #b4c7d9; --i3-tinta-3: #8ea8c0;
+    --i3-azul: #5cb0ea; --i3-azul-suave: rgba(0, 99, 170, .26);
+    --v9-azul-t: #5cb0ea; --v9-azul-suave: rgba(0, 99, 170, .26); --v9-traco: rgba(92, 176, 234, .1);
+    --v9-fundo: #04192a; --v9-luz: rgba(0, 99, 170, .42); --v9-calor: rgba(245, 130, 32, .07);
+  }
+}
+
+/* ---------- o fundo: sem quadrícula ----------
+   Uma luz azul ROMAFE por trás do topo, à direita, e um calor laranja muito leve em baixo à esquerda, sobre o
+   azul-marinho (ou o branco azulado). Fica parado. */
+:root .portal.portal--lateral:is(.portal--v9, .portal--fundo9),
+[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
+  background:
+    radial-gradient(1200px 620px at 78% -120px, var(--v9-luz), transparent 70%),
+    radial-gradient(900px 600px at -10% 105%, var(--v9-calor), transparent 70%),
+    linear-gradient(180deg, transparent 0, color-mix(in srgb, var(--rf-marinho) 6%, transparent) 100%),
+    var(--v9-fundo);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-attachment: local;
+}
+/* o topo: a linha azul da marca em cima, como na entrada */
+:root .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .portal__topo { background: var(--gp-topo); box-shadow: inset 0 3px 0 var(--rf-azul); }
+
+/* ---------- os quatro modos da pesquisa: azul e laranja ----------
+   O escolhido é um bloco azul ROMAFE, texto branco, ícone e traço de baixo laranja. Os outros: ícone laranja
+   e o subtítulo azul. Sem a marca a deslizar (as transições ficam desligadas). */
+:root .portal--v9 .p9-modos { border-color: var(--i3-borda); background: var(--i3-sup); }
+:root .portal--v9 .p9-modos__marca { display: none; }
+:root .portal--v9 .p9-modo { transition: none; }
+:root .portal--v9 .p9-modo svg { color: var(--rf-laranja); transition: none; transform: none; }
+:root .portal--v9 .p9-modo small { color: var(--v9-azul-t); }
+:root .portal--v9 .p9-modo:hover:not([aria-selected="true"]) { background: var(--v9-azul-suave); }
+:root .portal--v9 .p9-modo[aria-selected="true"] {
+  background: linear-gradient(135deg, var(--rf-azul), #004a80);
+  box-shadow: inset 0 -3px 0 var(--rf-laranja);
+  color: #ffffff;
+}
+:root .portal--v9 .p9-modo[aria-selected="true"] svg { color: var(--rf-laranja-mais); transform: none; }
+:root .portal--v9 .p9-modo[aria-selected="true"] small { color: rgba(255, 255, 255, .82); }

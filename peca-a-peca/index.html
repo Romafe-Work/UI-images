@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Peça A Peça · Ecrãs Romafe</title>
-<script>try{var t=localStorage.getItem("uiux:tema");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<!-- 3 dez.: ela quer o fundo azul-marinho ROMAFE («coloca as cores de fundo que estavam antes, aquele azul escuro»): o Peça A Peça abre sempre no tema escuro azul-marinho -->
+<script>document.documentElement.setAttribute("data-theme","dark");try{localStorage.setItem("uiux:tema","dark")}catch(e){}</script>
 </head>
 <body>
 <script type="module" src="/src/apps/goparts/main.ts"></script>

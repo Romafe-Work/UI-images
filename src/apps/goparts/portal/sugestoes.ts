@@ -12,6 +12,7 @@
 import { L, GARAGEM, nomeCarro } from './inicio-espaco';
 import { interesseBtn } from './interesse';
 import { REFERENCIAS, euros, saida, equivalentes, type Referencia } from './catalogo-dados';
+import { servicosDemo } from './v9/servicos';
 import search from 'lucide-static/icons/search.svg?raw';
 import upload from 'lucide-static/icons/upload.svg?raw';
 import download from 'lucide-static/icons/download.svg?raw';
@@ -22,7 +23,8 @@ import cart from 'lucide-static/icons/shopping-cart.svg?raw';
 import lightbulb from 'lucide-static/icons/lightbulb.svg?raw';
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const cab = (titulo: string, sub: string) => `<header class="hx__cabeca"><div><p class="sg__selo">${L(lightbulb)}Sugestão</p><h1 class="hx__titulo">${titulo}</h1><p class="hx__sub">${sub}</p></div></header>`;
+/* (4 dez.) o cabeçalho igual ao dos outros ecrãs: título e frase à esquerda; o selo «Sugestão» à direita, onde os outros têm os botões */
+const cab = (titulo: string, sub: string) => `<header class="hx__cabeca"><div><h1 class="hx__titulo">${titulo}</h1><p class="hx__sub">${sub}</p></div><p class="sg__selo">${L(lightbulb)}Sugestão</p></header>`;
 const pagina = (k: string, corpo: string) => `<div class="portal portal--v3 portal--v22 portal--noite portal--ini3 portal--hx portal--sg portal--sg-${k}"><main class="hx sg" data-sg="${k}">${corpo}</main><p class="sr-only" role="status" aria-live="polite" data-sg-aviso></p></div>`;
 export const liquido = (r: Referencia) => Math.round(r[4] * (1 - r[5] / 100) * 100) / 100;
 const opcoesRefs = () => REFERENCIAS.map((r) => `<option value="${esc(r[2])}">${esc(r[1])} ${esc(r[2])} · ${esc(r[3])}</option>`).join('');
@@ -55,7 +57,42 @@ export function comparacao(ref: string, carro: string, ordem: string): string {
       <div class="sg__c-disp"><span class="hx__estado hx__estado--${tem ? 'ok' : 'atencao'}"><span>${tem ? saida(x[6], x[7]) : saida(0, 0)}</span></span><small>${tem ? `Porto ${x[6]} · Sacavém ${x[7]}` : 'Sem stock agora'}</small></div>
       <div class="sg__c-compat"><small>${c ? 'Confirme na ficha para esta versão.' : 'Escolha o veículo para confirmar.'}</small><button type="button" class="hx__limpar sg__ficha" data-sg-ficha="${esc(x[2])}" data-sg-fab="${esc(x[1])}">Abrir a ficha</button></div>
       <div class="sg__c-acao">${tem ? `<button type="button" class="btn btn--acao" data-sg-pedir="${esc(x[2])}">${L(cart, 'btn__icone')}<span class="btn__rotulo">Adicionar ao carrinho</span></button>` : interesseBtn(x[2])}</div>
-    </li>`; }).join('')}</ul>`;
+    </li>`; }).join('')}</ul>
+    ${tabelaComparacao(todas, r)}`;
+}
+
+/* (4 dez.) ela: «o comparador da sugestão deve comparar mais coisas para além de preços»: por baixo dos cartões, a
+   comparação ponto a ponto — posição, composição, preço, desconto, PVP, stock em cada armazém, saída e as compras da
+   empresa. Só o que os dados têm (catálogo de exemplo e pedidos da conta); o melhor de cada linha fica marcado. */
+function tabelaComparacao(todas: Referencia[], r: Referencia): string {
+  const compras = servicosDemo.historico.maisCompradas(50);
+  const comp = (x: Referencia) => compras.find((c) => c.artigo.ref === x[2]);
+  const prazo = (x: Referencia) => (x[6] ? 0 : x[7] ? 1 : 4);
+  const posicao = (x: Referencia) => (/dianteiro/.test(x[3]) ? 'Eixo dianteiro' : /traseiro/.test(x[3]) ? 'Eixo traseiro' : '—');
+  const composicao = (x: Referencia) => (/bomba de água/.test(x[3]) ? 'Com bomba de água' : /^Kit/.test(x[3]) ? (x[0] === 'Kit de distribuição' ? 'Sem bomba de água' : 'Kit completo') : 'Peça avulsa');
+  type Linha = { t: string; v: (x: Referencia) => string; n?: (x: Referencia) => number; melhor?: 'min' | 'max'; nota?: string };
+  const linhas: Linha[] = [
+    { t: 'Posição', v: posicao },
+    { t: 'Composição', v: composicao },
+    { t: 'Preço para a sua conta', v: (x) => euros(liquido(x)), n: liquido, melhor: 'min' },
+    { t: 'Desconto da sua conta', v: (x) => `−${x[5]} %`, n: (x) => x[5], melhor: 'max' },
+    { t: 'PVP', v: (x) => euros(x[4]) },
+    { t: 'Stock no Porto', v: (x) => `${x[6]} un.`, n: (x) => x[6], melhor: 'max' },
+    { t: 'Stock em Sacavém', v: (x) => `${x[7]} un.`, n: (x) => x[7], melhor: 'max' },
+    { t: 'Saída', v: (x) => saida(x[6], x[7]), n: prazo, melhor: 'min' },
+    { t: 'Compras da sua empresa', v: (x) => { const c = comp(x); return c ? `${c.vezes} ${c.vezes === 1 ? 'encomenda' : 'encomendas'} · ${c.qtd} un.` : 'Ainda não comprou'; }, n: (x) => comp(x)?.vezes ?? 0, melhor: 'max' },
+    { t: 'Última encomenda', v: (x) => comp(x)?.ultima ?? '—' },
+    { t: 'Compatibilidade', v: () => 'Confirmar na ficha, pela versão' },
+  ];
+  const marca = (l: Linha, x: Referencia) => { if (!l.n || !l.melhor) return false; const vs = todas.map(l.n), alvo = l.melhor === 'min' ? Math.min(...vs) : Math.max(...vs); return l.n(x) === alvo && vs.some((y) => y !== alvo); };
+  return `<section class="sg__tab" aria-labelledby="sg-tab-t">
+    <h2 class="sg__tab-t" id="sg-tab-t">Comparar ponto a ponto</h2>
+    <p class="sg__tab-sub">O melhor de cada linha está assinalado. As equivalências são do catálogo: o mesmo grupo de montagem, a mesma posição e a mesma composição.</p>
+    <div class="sg__tab-caixa"><table class="sg__tabela">
+      <thead><tr><th scope="col"><span class="sr-only">Característica</span></th>${todas.map((x) => `<th scope="col"${x === r ? ' class="is-escolhida"' : ''}><span>${esc(x[1])}</span><b>${esc(x[2])}</b>${x === r ? '<small>A que escolheu</small>' : ''}</th>`).join('')}</tr></thead>
+      <tbody>${linhas.map((l) => `<tr><th scope="row">${l.t}</th>${todas.map((x) => `<td class="${x === r ? 'is-escolhida' : ''}${marca(l, x) ? ' is-melhor' : ''}">${esc(l.v(x))}${marca(l, x) ? '<span class="sr-only"> (o melhor)</span>' : ''}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+  </section>`;
 }
 
 /* ---------- 4 · Encomenda em lote ---------- */

@@ -1,0 +1,30 @@
+/* =========================================================
+   PEÇA A PEÇA — os esqueletos, iguais pela app toda (4 dez. 2026)
+   Ela: «melhora os skeletons pela app toda!!». Antes: barras cinzentas, um brilho branco forte e cada barra a brilhar
+   por si. Agora, em todos (a primeira entrada, esqueleto-entrada.ts, e os estados «a carregar» da V9):
+   - as cores do tema ROMAFE: azul muito claro no claro, azul-marinho translúcido no escuro (nada de cinzento);
+   - uma só onda de luz, suave, que atravessa o ecrã inteiro: as barras brilham juntas (fundo fixo ao ecrã);
+   - na primeira entrada, as barras aparecem em cascata de cima para baixo (--d, posto pelo esqueleto-entrada.ts);
+   - texto com cantos de texto (não pílulas) e um pouco mais fino; com «reduzir movimento», tudo parado.
+   Carregado no fim (main.ts) para valer sobre os esqueletos de cada ecrã.
+   ========================================================= */
+:root { --sk-base: #e2eaf6; --sk-luz: rgb(255 255 255 / .75); }
+:root[data-theme="dark"] { --sk-base: rgb(141 184 255 / .09); --sk-luz: rgb(169 200 255 / .14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sk-base: rgb(141 184 255 / .09); --sk-luz: rgb(169 200 255 / .14); } }
+
+:root .esq-camada { --esq-base: var(--sk-base); --esq-luz: var(--sk-luz); }
+:root :is(.esq-camada__b, .v9-esq__l, .v9-esq__linha b, .v9-esq__linha span i, .c9-esq__b i, .c9-esq__b b, .c9-esq__b span, .g9-esq__c i, .g9-esq__c b, .g9-esq__c span, .p9-esq__r i, .p9-esq__r b, .p9-esq__r em, .v9-msg--espera i) {
+  background: linear-gradient(100deg, transparent 0 38%, var(--sk-luz) 50%, transparent 62% 100%) fixed, var(--sk-base);
+  background-size: 220vw 100%, auto;
+  animation: sk-onda 1.9s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+@keyframes sk-onda { from { background-position: 120vw 0, 0 0; } to { background-position: -120vw 0, 0 0; } }
+
+/* a primeira entrada: as barras chegam em cascata, de cima para baixo, e depois brilham */
+:root .esq-camada__b { animation: sk-aparece 260ms ease-out both, sk-onda 1.9s cubic-bezier(.45, 0, .25, 1) infinite; animation-delay: calc(var(--d, 0) * 1ms), 0ms; }
+@keyframes sk-aparece { from { opacity: 0; transform: translateY(4px); } }
+:root .esq-camada__b--fundo { opacity: .5; background: var(--sk-base); animation: sk-aparece 260ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root :is(.esq-camada__b, .v9-esq__l, .v9-esq__linha b, .v9-esq__linha span i, .c9-esq__b i, .c9-esq__b b, .c9-esq__b span, .g9-esq__c i, .g9-esq__c b, .g9-esq__c span, .p9-esq__r i, .p9-esq__r b, .p9-esq__r em, .v9-msg--espera i) { animation: none; background: var(--sk-base); }
+}

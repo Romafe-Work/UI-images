@@ -1,0 +1,43 @@
+/* =========================================================
+   PEÇA A PEÇA — Guias, Faturas e Devoluções V9 (3 dez. 2026). portal/v9/documentos-v9.ts.
+   Tudo vem dos Pedidos V9 (pedidos-v9.css); aqui só o que é próprio dos documentos.
+   ========================================================= */
+.d9-resumo { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); }
+.d9-ind__v { display: block; margin-top: 1px; font-size: 12px; font-weight: 700; color: var(--i3-tinta); font-variant-numeric: tabular-nums; }
+
+.d9-est--ok svg { color: var(--c-ok); }
+.d9-est--atencao svg { color: var(--c-aviso); }
+.d9-est--neutro svg { color: var(--i3-tinta-2); }
+.d9-neg { color: var(--c-ok); }
+.d9-card__seg { color: var(--i3-tinta-2); }
+.d9-q { font-size: 14px; font-variant-numeric: tabular-nums; }
+.d9-pi .o9-pi__b { align-items: center; }
+
+.d9-frase { margin: 0; padding: 12px 14px; border-left: 3px solid var(--v9-acao); border-radius: 0 var(--r-md) var(--r-md) 0; background: var(--i3-sup-2); font-size: 15px; line-height: 1.5; }
+.d9-links { display: grid; gap: 6px; }
+.d9-links .g9-sub { margin: 0; }
+.d9-links__b { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.o9-dn.is-atual { border-color: var(--v9-acao); background: color-mix(in srgb, var(--v9-acao) 8%, var(--i3-sup)); }
+
+.d9-val { display: grid; gap: 0; max-width: 440px; margin: 0 0 12px; border: 1px solid var(--i3-borda); border-radius: var(--r-md); overflow: hidden; }
+.d9-val > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 14px; border-top: 1px solid var(--i3-borda); font-variant-numeric: tabular-nums; }
+.d9-val > div:first-child { border-top: 0; }
+.d9-val dt { color: var(--i3-tinta-2); font-weight: 600; }
+.d9-val dd { margin: 0; font-weight: 700; }
+.d9-val > .is-forte { background: var(--i3-sup-2); }
+.d9-val > .is-forte dt { color: var(--i3-tinta); font-weight: 800; }
+.d9-val > div:last-child dd { font-size: 18px; font-weight: 800; }
+
+@media (max-width: 1100px) { .d9-resumo { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .d9-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print {
+  body * { visibility: hidden !important; }
+  .portal--d9 .o9-det, .portal--d9 .o9-det * { visibility: visible !important; }
+  .portal--d9 .o9-det { position: absolute; inset: 0; width: auto; box-shadow: none; border: 0; transform: none; opacity: 1; }
+  .portal--d9 .o9-abas, .portal--d9 [data-d9-fechar], .portal--d9 [data-d9-imprimir] { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal--d9 *, .portal--d9 *::before, .portal--d9 *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+.d9-resumo .o9-ind { align-content: start; }

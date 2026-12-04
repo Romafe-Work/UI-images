@@ -5,6 +5,7 @@
    com os dados do portal — pedidos, faturas, stock, equivalências, garagem, devoluções — e diz quando não sabe.
    É opcional: «Desligar» no painel esconde-o; volta pela Ajuda (?) da barra de cima.
    ========================================================= */
+import { MARCA_BOT } from '../portal/v9/componentes';
 import * as carrinho from './carrinho';
 import { mostrar } from '../../../comum/ecras';
 import { comparacao, lerLote, CHAVE_ALERTAS, esc, liquido, type LinhaLote } from '../portal/sugestoes';
@@ -166,10 +167,11 @@ function montarBot(): void {
   if (!portal || botDesligado()) { bot?.remove(); return; }
   if (bot) return;
   bot = document.createElement('div'); bot.className = 'bot'; bot.dataset.porCima = '';
-  bot.innerHTML = `<button type="button" class="bot__abrir" data-bot-abrir aria-expanded="false" aria-controls="bot-painel" title="Assistente">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg><span class="sr-only">Assistente</span></button>
+  /* (4 dez.) ela: «não gosto deste tema, quero assim pela app toda» (o Bot Peça a Peça da V9): o botão em pílula azul com o
+     rolamento e o nome, e o painel com o mesmo cabeçalho; as respostas continuam as deste assistente */
+  bot.innerHTML = `<button type="button" class="bot__abrir" data-bot-abrir aria-expanded="false" aria-controls="bot-painel">${MARCA_BOT}<span class="bot__abrir-t">Bot Peça a Peça</span></button>
     <section class="bot__painel" id="bot-painel" role="dialog" aria-labelledby="bot-t" hidden>
-      <header class="bot__topo"><h2 id="bot-t">Assistente <small>sugestão</small></h2><button type="button" class="bot__acao" data-bot-fechar aria-label="Fechar">×</button></header>
+      <header class="bot__topo"><span class="bot__selo" aria-hidden="true">${MARCA_BOT}</span><div class="bot__nome"><h2 id="bot-t">Bot Peça a Peça</h2><p>Especialista em componentes · responde com os dados da sua conta</p></div><button type="button" class="bot__acao" data-bot-fechar aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
       <ol class="bot__conversa" data-bot-conversa aria-live="polite"><li class="bot__msg">Olá! Respondo com os dados da sua conta: pedidos, faturas, stock, equivalentes, devoluções e garagem. Não invento — o que não sei, digo.</li></ol>
       <div class="bot__sugestoes">${['Onde está o P2024/001233?', 'O que levo com o VKMC 01250-2?', 'Faturas por pagar', 'Equivalentes VKBA 6556'].map((s) => `<button type="button" data-bot-perg="${s}">${s}</button>`).join('')}</div>
       <form class="bot__form" data-bot-form><label class="sr-only" for="bot-q">Pergunta</label><input id="bot-q" autocomplete="off" placeholder="Escreva a sua pergunta"><button type="submit" class="btn btn--acao">Enviar</button></form>

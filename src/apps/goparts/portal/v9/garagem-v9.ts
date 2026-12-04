@@ -30,9 +30,7 @@ import moveH from 'lucide-static/icons/move-horizontal.svg?raw';
 import wind from 'lucide-static/icons/wind.svg?raw';
 import factory from 'lucide-static/icons/factory.svg?raw';
 import star from 'lucide-static/icons/star.svg?raw';
-import layoutGrid from 'lucide-static/icons/layout-grid.svg?raw';
 import list from 'lucide-static/icons/list.svg?raw';
-import network from 'lucide-static/icons/network.svg?raw';
 import arrowLeft from 'lucide-static/icons/arrow-left.svg?raw';
 import chevronRight from 'lucide-static/icons/chevron-right.svg?raw';
 import save from 'lucide-static/icons/save.svg?raw';
@@ -59,7 +57,7 @@ const plural = (n: number, um: string, mais: string) => `${n} ${n === 1 ? um : m
 /* ---------- a «fotografia»: a viatura em traço (o desenho do modelo), ou, sem fotografia, o ícone do tipo ---------- */
 export function fotoDe(e: Equipamento): string {
   if (e.carro) return `<span class="g9-foto g9-foto--carro">${imagemModelo(e.carro.modelo, carrocariaDe(e.carro))}</span>`;
-  return `<span class="g9-foto g9-foto--sem">${L(ICONE_TIPO[e.tipo] ?? factory)}<small>Sem fotografia</small></span>`;
+  return `<span class="g9-foto g9-foto--sem">${L(ICONE_TIPO[e.tipo] ?? factory)}</span>`;
 }
 export const ultimaCompra = (id: string) => S.parque.compras(id)[0]?.data ?? '';
 
@@ -68,10 +66,10 @@ export function EquipmentCard(e: Equipamento, i: number): string {
   const n = S.parque.componentes(e.id).length, ult = ultimaCompra(e.id);
   return `<li class="g9-card${e.carro ? ' g9-card--carro' : ''}" style="--i:${i}" data-g9-equip="${esc(e.id)}">
     <button type="button" class="g9-card__abrir" data-g9-abrir="${esc(e.id)}" aria-label="Abrir ${esc(e.nome)} ${esc(e.codigo)}">
-      <span class="g9-card__chao" aria-hidden="true"><span class="g9-card__posto">${esc(e.carro ? e.codigo : e.posto)}</span></span>
+      <span class="g9-card__chao" aria-hidden="true"></span>
       <span class="g9-card__media" data-g9-foto="${esc(e.id)}">${fotoDe(e)}</span>
       <span class="g9-card__txt">
-        <span class="g9-card__tipo">${L(ICONE_TIPO[e.tipo] ?? factory)}${esc(e.tipo)}${e.origem === 'demo' ? ` ${seloDemo('Demo')}` : ''}</span>
+        <span class="g9-card__tipo">${L(ICONE_TIPO[e.tipo] ?? factory)}${esc(e.tipo)}</span>
         <b class="g9-card__nome">${esc(e.nome)} <span>${esc(e.carro ? '' : e.codigo)}</span></b>
         <span class="g9-card__mm">${esc(e.marca)} · ${esc(e.modelo)}</span>
         <span class="g9-card__loc">${esc(e.carro ? e.unidade : `${e.linha} · ${e.posto}`)}</span>
@@ -111,7 +109,7 @@ function lista(es: Equipamento[], a: Agrupar): string {
     ${grupos(es, a).map(([g, xs]) => `<tbody><tr class="g9-tabela__grupo"><th colspan="8" scope="colgroup">${esc(g)} <small>${xs.length}</small></th></tr>${xs.map((e, i) => `<tr style="--i:${i}" data-g9-equip="${esc(e.id)}">
       <td><button type="button" class="g9-fav" data-g9-fav="${esc(e.id)}" aria-pressed="${e.favorito}" aria-label="${e.favorito ? 'Tirar dos favoritos' : 'Marcar como favorito'}">${L(star)}</button></td>
       <td><button type="button" class="g9-tabela__nome" data-g9-abrir="${esc(e.id)}"><b>${esc(e.nome)}</b><span>${esc(e.codigo)}</span></button></td>
-      <td>${esc(e.tipo)}${e.origem === 'demo' ? ` ${seloDemo('Demo')}` : ''}</td><td>${esc(e.marca)} · ${esc(e.modelo)}</td><td>${esc(e.carro ? e.unidade : `${e.linha} · ${e.posto}`)}</td>
+      <td>${esc(e.tipo)}</td><td>${esc(e.marca)} · ${esc(e.modelo)}</td><td>${esc(e.carro ? e.unidade : `${e.linha} · ${e.posto}`)}</td>
       <td class="g9-num">${S.parque.componentes(e.id).length}</td><td>${esc(ultimaCompra(e.id) || '—')}</td>
       <td><button type="button" class="btn btn--sm" data-g9-abrir="${esc(e.id)}">${L(chevronRight, 'btn__icone')}<span class="btn__rotulo">Abrir</span></button></td></tr>`).join('')}</tbody>`).join('')}</table></div>`;
 }
@@ -225,7 +223,7 @@ export function EquipmentPurchaseHistory(e: Equipamento): string {
     ${freq.length ? `<ul class="g9-freq" role="list">${freq.map(([d, xs]) => `<li><b>${esc(d)}</b><span>${plural(xs.length, 'compra', 'compras')} · ${xs.reduce((s, x) => s + x.qtd, 0)} un. · primeira a ${esc(xs[xs.length - 1].data)}, última a ${esc(xs[0].data)}</span></li>`).join('')}</ul>` : ''}
     <ol class="g9-tempo" role="list">${[...porData].map(([k, xs], i) => { const [data, enc] = k.split('|'), doc = xs[0].documento; const rep = xs.filter((x) => x.artigo).map((x) => ({ ref: x.artigo!.ref, qtd: x.qtd }));
       return `<li class="g9-tempo__e" style="--i:${i}"><span class="g9-tempo__ponto" aria-hidden="true"></span>
-        <p class="g9-tempo__data"><b>${esc(data)}</b><span>${esc(enc)}${e.origem === 'demo' ? ` ${seloDemo('Demo')}` : ''}</span></p>
+        <p class="g9-tempo__data"><b>${esc(data)}</b><span>${esc(enc)}</span></p>
         <ul class="g9-tempo__itens">${xs.map((x) => `<li>${x.artigo ? azulejoPeca(imgDe(x.artigo), 'g9-mini', x.artigo.ref) : ''}<span><b>${x.qtd} × ${esc(x.descricao)}</b>${x.artigo ? `<small>${esc(x.artigo.categoria)}</small>` : ''}</span></li>`).join('')}</ul>
         <div class="g9-tempo__b">${rep.length ? `<button type="button" class="btn btn--sm" data-g9-repetir="${esc(JSON.stringify(rep))}">${L(ICONES.repeat, 'btn__icone')}<span class="btn__rotulo">Repetir</span></button>` : ''}
           ${doc ? `<button type="button" class="btn btn--sm" data-g9-doc="${esc(doc.ecra)}" data-chave="${esc(doc.chave)}" data-valor="${esc(doc.valor)}">${L(fileText, 'btn__icone')}<span class="btn__rotulo">Ver o pedido</span></button>` : `<button type="button" class="btn btn--sm" disabled title="Encomenda de demonstração: não há documento">${L(fileText, 'btn__icone')}<span class="btn__rotulo">Documento</span></button>`}</div>
@@ -297,15 +295,15 @@ export function EquipmentDetail(e: Equipamento, aba: Aba = 'geral', sel?: string
   const comps = S.parque.componentes(e.id), cs = S.parque.compras(e.id);
   return `<section class="g9-det" data-g9-det="${esc(e.id)}" aria-labelledby="g9-det-t">
     <nav class="g9-det__nav" aria-label="Caminho"><button type="button" class="btn btn--sm g9-voltar" data-g9-voltar>${L(arrowLeft, 'btn__icone')}<span class="btn__rotulo">A minha garagem</span></button>
-      <ol class="g9-migalhas"><li>${esc(e.instalacao)}</li><li>${esc(e.unidade)}</li><li>${esc(e.linha)}</li></ol></nav>
+      ${e.carro ? '' : `<ol class="g9-migalhas"><li>${esc(e.instalacao)}</li><li>${esc(e.unidade)}</li><li>${esc(e.linha)}</li></ol>`}</nav>
     <div class="g9-det__heroi">
       <div class="g9-det__media" data-g9-foto="${esc(e.id)}">${fotoDe(e)}</div>
       <div class="g9-det__txt">
-        <p class="g9-card__tipo">${L(ICONE_TIPO[e.tipo] ?? factory)}${esc(e.tipo)}${e.origem === 'demo' ? ` ${seloDemo()}` : ''}</p>
+        <p class="g9-card__tipo">${L(ICONE_TIPO[e.tipo] ?? factory)}${esc(e.tipo)}</p>
         <h1 class="g9-det__t" id="g9-det-t">${esc(e.nome)} <span>${esc(e.codigo)}</span></h1>
         <p class="g9-det__mm">${esc(e.marca)} · ${esc(e.modelo)}</p>
         <dl class="g9-factos">
-          <div><dt>Localização</dt><dd>${esc(e.carro ? e.unidade : `${e.linha} · ${e.posto}`)}</dd></div>
+          ${e.carro ? '' : `<div><dt>Localização</dt><dd>${esc(`${e.linha} · ${e.posto}`)}</dd></div>`}
           <div><dt>Componentes</dt><dd>${comps.length || '—'}</dd></div>
           <div><dt>Compras</dt><dd>${cs.length || '—'}</dd></div>
           <div><dt>Última compra</dt><dd>${esc(cs[0]?.data ?? '—')}</dd></div>
@@ -335,16 +333,10 @@ export function garagemV9Html(est: EstadoG9 = ''): string {
   <main class="ini3 ini4 gar gar2 gar3 g9" data-garagem-pagina data-gar3 data-g9${est ? ` data-estado="${est}"` : ''}>
     <div class="g9-vista-geral" data-g9-geral>
       <header class="g9-cabeca">
-        <div><h1 class="gar__titulo">A minha garagem</h1><p class="gar__sub">O seu parque: viaturas e equipamentos. Escolha um para ver os componentes, as compras e o que encomendar.</p></div>
+        <div><h1 class="gar__titulo">A minha garagem</h1><p class="gar__sub">As suas viaturas. Escolha uma para ver as peças compatíveis, as compras e o que encomendar.</p></div>
       </header>
-      <div class="g9-barra" role="toolbar" aria-label="Organizar a garagem"${est ? ' hidden' : ''}>
-        <label class="g9-procura">${L(searchIcon)}<span class="sr-only">Filtrar equipamentos</span><input type="search" placeholder="Filtrar por nome, código, linha, marca…" data-g9-filtro autocomplete="off"></label>
-        <div class="g9-seg" role="group" aria-label="Agrupar por"><span class="g9-seg__r">Agrupar</span>${AGRUPAR.map(([k, t]) => `<button type="button" class="g9-seg__b" data-g9-agrupar="${k}" aria-pressed="${k === f.agrupar}">${t}</button>`).join('')}</div>
-        <button type="button" class="g9-seg__b g9-so-fav" data-g9-favoritos aria-pressed="false">${L(star)}Favoritos</button>
-        <div class="g9-seg g9-seg--vista" role="group" aria-label="Vista"><button type="button" class="g9-seg__b" data-g9-vista="grelha" aria-pressed="true" title="Grelha">${L(layoutGrid)}<span>Grelha</span></button><button type="button" class="g9-seg__b" data-g9-vista="lista" aria-pressed="false" title="Lista">${L(list)}<span>Lista</span></button><button type="button" class="g9-seg__b" data-g9-vista="hierarquia" aria-pressed="false" title="Hierarquia">${L(network)}<span>Hierarquia</span></button></div>
-      </div>
       <div class="g9-explorador" data-g9-explorador aria-live="polite"${est === 'carga' ? ' aria-busy="true"' : ''}>${corpo}</div>
-      ${est === 'carga' || est === 'erro' ? '' : `<section class="g9-frota" data-g9-frota aria-labelledby="g9-frota-t"><h2 class="g9-grupo__t" id="g9-frota-t">Frota da oficina <small>viaturas · adicionar pela matrícula, mudar o nome, estrela</small></h2>
+      ${est === 'carga' || est === 'erro' ? '' : `<section class="g9-frota" data-g9-frota aria-labelledby="g9-frota-t"><h2 class="g9-grupo__t" id="g9-frota-t">As minhas viaturas <small>adicionar pela matrícula, mudar o nome, estrela</small></h2>
         <div class="gar__corpo gar2__corpo" data-blocos>${garagemV3Html(d)}</div></section>`}
     </div>
     <div class="g9-detalhe" data-g9-detalhe hidden></div>

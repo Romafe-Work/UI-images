@@ -66,7 +66,7 @@ function detalhe(d: Devolucao): string {
 }
 
 /** A «Nova devolução»: um diálogo com quatro passos (o comportamento está em comportamento/devolucao-nova.ts). */
-function novaHtml(): string {
+export function novaHtml(): string {
   const guias = GUIAS.filter((g) => g.tipo === 'fatura' && elegiveis(g.num).length);
   const PASSOS = ['Guia ou pedido', 'Artigos', 'Motivo', 'Confirmar'];
   return `<dialog class="hx__gaveta dvn" data-dvn aria-labelledby="dvn-t">

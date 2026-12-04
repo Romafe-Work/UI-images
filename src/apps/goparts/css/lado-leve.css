@@ -3,7 +3,7 @@
    Ela, com o menu do Tern na imagem: «é assim que quero aqui… com opção de abrir e fechar, quero a UI mais leve
    e prática». Aberto: sem caixas nem fundo, os nomes em maiúsculas espaçadas (monoespaçada) encostados à direita,
    com o número ao lado, junto ao traço que separa o menu do ecrã; o ativo acende e leva o traço laranja em cima
-   do separador. Os grupos ficam só como espaço. Fechado (68 px): como era, com os ícones e as dicas.
+   do separador. Os grupos ficam só como espaço. (4 dez.) Ela: «muda o tipo de letra» — a monoespaçada passa à do portal (Lato). Fechado (68 px): como era, com os ícones e as dicas.
    Abrir e fechar: o botão no fundo (e a escolha fica guardada, lado.ts). Só transform, opacidade e cor animam.
    ========================================================= */
 .portal--lateral .portal__lado { background: transparent; border-right: 1px solid var(--c-borda); }
@@ -16,7 +16,7 @@
 :root:not(.gp-lado-recolhido) .portal--lateral .lado__lista { gap: 0; }
 :root:not(.gp-lado-recolhido) .portal--lateral .lado__item {
   justify-content: flex-end; gap: 18px; height: 38px; padding: 0 22px 0 14px; border-radius: 0;
-  font-family: var(--f-mono); font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  font-family: var(--f-base); font-size: 12.5px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
   color: var(--c-texto-3); transition: color 160ms ease;
 }
 :root:not(.gp-lado-recolhido) .portal--lateral .lado__item > svg { display: none; }
@@ -32,7 +32,7 @@
 /* o ativo: o traço laranja em cima do separador, à direita (desliza de ecrã para ecrã, lado.ts) */
 :root:not(.gp-lado-recolhido) .portal--lateral .lado__ativo { left: auto; right: 0; width: 2px; border-radius: 0; background: var(--gp-laranja, #f58214); }
 /* fechar o menu: pequeno, como os outros, encostado à direita */
-:root:not(.gp-lado-recolhido) .portal--lateral .lado__recolher { justify-content: flex-end; gap: 10px; height: 36px; padding: 0 22px 0 14px; border-radius: 0; font-family: var(--f-mono); font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--c-texto-3); }
+:root:not(.gp-lado-recolhido) .portal--lateral .lado__recolher { justify-content: flex-end; gap: 10px; height: 36px; padding: 0 22px 0 14px; border-radius: 0; font-family: var(--f-base); font-size: 12px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--c-texto-3); }
 :root:not(.gp-lado-recolhido) .portal--lateral .lado__recolher .lado__rotulo { order: -1; }
 :root:not(.gp-lado-recolhido) .portal--lateral .lado__recolher > svg { display: block; width: 16px; height: 16px; }
 :root:not(.gp-lado-recolhido) .portal--lateral .lado__recolher:hover { color: var(--c-texto); }
@@ -77,3 +77,12 @@
    letras desce um pouco para «INFORMAÇÃO TÉCNICA» continuar a caber) e cada item um pouco mais alto */
 :root:not(.gp-lado-recolhido) .portal--lateral .lado__item { font-size: 14.5px; letter-spacing: .1em; height: 42px; }
 :root:not(.gp-lado-recolhido) .portal--lateral .lado__recolher { font-size: 13.5px; }
+/* (4 dez.) ela: «muda o tipo de letra» — a letra do portal (Lato) em vez da monoespaçada; com ela, menos espaço
+   entre letras para «INFORMAÇÃO TÉCNICA» caber nos 14,5 px */
+:root:not(.gp-lado-recolhido) .portal--lateral :is(.lado__item, .lado__recolher) { font-family: var(--f-base); font-weight: 600; letter-spacing: .05em; }
+/* (4 dez.) ela: «não gosto do azul das letras do menu, quero o azul do logótipo da ROMAFE pela app toda»: os nomes,
+   os ícones, o «(sugestão)» e o «Fechar o menu» no azul do nome ROMAFE (--c-logotipo); o ativo continua laranja */
+:root:root .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher),
+:root:root .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher) :is(.lado__rotulo, .lado__sub, small, svg) { color: var(--c-logotipo, #0063aa); }
+:root:root .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled),
+:root:root .portal--lateral :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled) :is(.lado__rotulo, .lado__sub, small, svg) { color: color-mix(in srgb, var(--c-logotipo, #0063aa) 70%, #ffffff); }

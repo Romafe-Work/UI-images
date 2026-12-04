@@ -26,7 +26,8 @@ const gravar = (k: string, v: unknown, s: Storage = sessionStorage) => { try { s
 const K = { filtros: 'goparts:g9:filtros', aberto: 'goparts:g9:aberto', listas: 'goparts:g9:listas' };
 type Aberto = { id: string; aba: Aba; sel?: string } | null;
 
-const filtros = (): Filtros => lerS<Filtros>(K.filtros, { agrupar: 'instalacao', vista: 'grelha', favoritos: false, texto: '' });
+/* (3 dez.) sem a barra de organizar: a garagem é só a das viaturas, sempre na grelha (ignora vistas guardadas) */
+const filtros = (): Filtros => ({ agrupar: 'instalacao', vista: 'grelha', favoritos: false, texto: '' });
 function transicao(fazer: () => void): Promise<void> {
   const d = document as Document & { startViewTransition?: (f: () => void) => { finished: Promise<void> } };
   if (quieto() || !d.startViewTransition) { fazer(); return Promise.resolve(); }
@@ -230,6 +231,10 @@ export function iniciar(): void {
       if (filtros().favoritos && !sim) desenhar(p, filtros()); return;
     }
     if ((b = t.closest('[data-g9-ramo]'))) { const li = b.closest<HTMLElement>('[role="treeitem"]')!; li.setAttribute('aria-expanded', String(li.getAttribute('aria-expanded') !== 'true')); return; }
+    /* (3 dez.) o cartão da viatura (os lugares da v3) abre a ficha V9; os botões e campos do cartão ficam com o seu */
+    if ((b = t.closest('[data-g9-frota] li[data-matricula]')) && !t.closest('button, a, input, select, textarea, [contenteditable="true"], [role="menu"]')) {
+      const id = `v-${b.dataset.matricula}`; if (S.parque.equipamento(id)) { void abrir(p, id, 'geral', undefined, b); return; }
+    }
     if ((b = t.closest('[data-g9-abrir]'))) { if ((b as HTMLButtonElement).disabled) return; void abrir(p, b.dataset.g9Abrir!, (b.dataset.g9Aba as Aba) ?? 'geral', undefined, b); return; }
     if (t.closest('[data-g9-voltar]')) { void fechar(p); return; }
     if ((b = t.closest('[data-g9-aba]'))) { mudarAba(p, b.dataset.g9Aba as Aba); return; }

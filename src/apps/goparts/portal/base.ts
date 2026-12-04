@@ -132,7 +132,9 @@ export function portal(ativa: IdPortal | null, corpo: string, p: Produto = GOPAR
   const abre = corpo.indexOf('>') + 1;
   const fecha = corpo.lastIndexOf('</div>');
   /* (20 out.) com o ☰ (todos os ecrãs do portal), as abas são a barra lateral */
-  const inicio = m.menu ? corpo.slice(0, abre).replace('class="portal', 'class="portal portal--lateral') : corpo.slice(0, abre);
+  /* (4 dez.) ela: «não gosto deste tema, quero assim pela app toda»: todos os ecrãs com menu levam a paleta da V9
+     (o azul-marinho ROMAFE do tema-oficina, classe .portal--fundo9), não só os V9 */
+  const inicio = m.menu ? corpo.slice(0, abre).replace('class="portal', 'class="portal portal--lateral portal--fundo9') : corpo.slice(0, abre);
   return inicio + topo(p, m.menu) + (m.menu ? lado(ativa, p) : abas(ativa, p)) + corpo.slice(abre, fecha) + (m.rodape === false ? '' : rodape()) + corpo.slice(fecha);
 }
 

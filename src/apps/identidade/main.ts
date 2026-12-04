@@ -3,6 +3,7 @@ import '../../comum/css/base.css';
 import '../../comum/entrar/entrar.css';
 import '../goparts/css/entrar-3d.css';
 import './css/identidade.css';
+import './css/escolher.css';
 import '../../comum/css/editor.css';
 
 import { montar } from '../../comum/pagina';
