@@ -175,7 +175,7 @@
    mais prático»; escolheu «Azul só nas ações». Era quase tudo azul sobre quase-preto (#07090f), por isso nada se
    destacava. Agora:
    - fundo azul-ardósia escuro (#0e1520), cartões #162030 e bordas que se veem (#2b3a50);
-   - menu, títulos e cabeçalhos de tabela em branco ou cinzento-azulado; o ativo continua laranja;
+   - menu e cabeçalhos de tabela em branco ou cinzento-azulado; o ativo continua laranja; os títulos em azul claro;
    - azul (#6aaee3) só no que se clica: números dos documentos, ligações, ícones de estado; botões a laranja.
    Isto substitui, no escuro, o menu no azul do logótipo (4 dez., manhã). O claro fica igual.
    ========================================================= */
@@ -193,8 +193,9 @@
 :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled),
 :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled) :is(.lado__rotulo, .lado__sub, small, svg) { color: var(--tf-tinta); }
 :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .lado { background: var(--gp-lado); }
-/* títulos e cabeçalhos: branco e cinzento-azulado, não azul */
-:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t) { color: var(--tf-tinta); }
+/* títulos em azul ROMAFE claro (4 dez., tarde, ela: «título devem ter cor diferente! um destaque em termos de cor»);
+   cabeçalhos de tabela em cinzento-azulado */
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t) { color: var(--tf-azul-t); }
 :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) thead th { color: var(--tf-tinta-3); background: var(--tf-sup-2); border-bottom-color: var(--tf-borda-forte); }
 :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .o9-ind b { color: var(--tf-tinta); }
 /* o que se clica: azul claro, legível */
@@ -214,8 +215,9 @@
 :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled),
 :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.lado__item:not([aria-current="page"]), .lado__recolher):hover:not(:disabled) :is(.lado__rotulo, .lado__sub, small, svg) { color: var(--tf-tinta); }
 :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .lado { background: var(--gp-lado); }
-/* títulos e cabeçalhos: branco e cinzento-azulado, não azul */
-:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t) { color: var(--tf-tinta); }
+/* títulos em azul ROMAFE claro (4 dez., tarde, ela: «título devem ter cor diferente! um destaque em termos de cor»);
+   cabeçalhos de tabela em cinzento-azulado */
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t) { color: var(--tf-azul-t); }
 :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) thead th { color: var(--tf-tinta-3); background: var(--tf-sup-2); border-bottom-color: var(--tf-borda-forte); }
 :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .o9-ind b { color: var(--tf-tinta); }
 /* o que se clica: azul claro, legível */
