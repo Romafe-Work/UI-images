@@ -21,8 +21,8 @@
   --tf-azul: #0063aa; --tf-azul-t: #0063aa; --tf-azul-vivo: #0063aa; --tf-azul-premido: #004f88; --tf-azul-suave: #e6f0f8; --tf-azul-suave-2: #cce0f0;
   --tf-laranja: #f58220; --tf-laranja-bt: #b95400; --tf-laranja-t: #a34c00; --tf-laranja-premido: #9e4800; --tf-laranja-suave: #fef1e6;
   --tf-aviso: #e0a100; --tf-aviso-t: #8a4b00; --tf-aviso-suave: #fff6e0;
-  --tf-fundo: #f7faff; --tf-sup: #ffffff; --tf-sup-2: #f2f6fd; --tf-borda: #dce6f5; --tf-borda-forte: #b8cbe8;
-  --tf-tinta: #0d2f6e; --tf-tinta-2: #3a5680; --tf-tinta-3: #4a6690;
+  --tf-fundo: #f7fafc; --tf-sup: #ffffff; --tf-sup-2: #f2f7fb; --tf-borda: #e0ecf5; --tf-borda-forte: #c4dbeb;
+  --tf-tinta: #0a2e4d; --tf-tinta-2: #3b5871; --tf-tinta-3: #4c6a82;
   --tf-sobre-azul: #ffffff;
 
   --c-logotipo: #0063aa;
@@ -178,12 +178,15 @@
    - menu e cabeçalhos de tabela em branco ou cinzento-azulado; o ativo continua laranja; os títulos em azul claro;
    - azul (#6aaee3) só no que se clica: números dos documentos, ligações, ícones de estado; botões a laranja.
    Isto substitui, no escuro, o menu no azul do logótipo (4 dez., manhã). O claro fica igual.
+   (4 dez., fim da tarde) Ela: «azul que não é da romafe!!! … meter azul romafe». Só há um azul: #0063aa. O #6aaee3
+   sai; no escuro, o que era texto azul fica branco com a marca #0063aa (barra nos títulos, sublinhado nas
+   ligações); fundos, bordas e texto neutro passam ao matiz do azul ROMAFE (205°) nos dois temas.
    ========================================================= */
 :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
-  --tf-fundo: #0e1520; --tf-sup: #162030; --tf-sup-2: #1d2939; --tf-borda: #2b3a50; --tf-borda-forte: #3d5070;
-  --tf-tinta: #eef3f9; --tf-tinta-2: #b4c4d8; --tf-tinta-3: #93a7c0;
-  --tf-azul-t: #6aaee3; --tf-azul-suave: #13304f; --tf-azul-suave-2: #1b4470;
-  --gp-topo: #111a26; --gp-lado: #111a26; --g-barra: #111a26;
+  --tf-fundo: #0c1620; --tf-sup: #13212e; --tf-sup-2: #1a2b3a; --tf-borda: #28394a; --tf-borda-forte: #3a5064;
+  --tf-tinta: #eef4f8; --tf-tinta-2: #b3c6d4; --tf-tinta-3: #91a9ba;
+  --tf-azul-t: #0063aa; --tf-azul-suave: #0f2f4a; --tf-azul-suave-2: #0a4675;
+  --gp-topo: #0f1b27; --gp-lado: #0f1b27; --g-barra: #0f1b27;
 }
 :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .mtc-sec { --mtc-azul: var(--tf-azul-t); }
 /* menu: texto claro, ícones mais apagados; o ativo continua laranja */
@@ -195,17 +198,17 @@
 :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .lado { background: var(--gp-lado); }
 /* títulos em azul ROMAFE claro (4 dez., tarde, ela: «título devem ter cor diferente! um destaque em termos de cor»);
    cabeçalhos de tabela em cinzento-azulado */
-:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t, .c9-h) { color: var(--tf-azul-t); }
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t, .c9-h) { color: var(--tf-tinta); box-shadow: inset 4px 0 0 #0063aa; padding-left: 14px; }
 :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) thead th { color: var(--tf-tinta-3); background: var(--tf-sup-2); border-bottom-color: var(--tf-borda-forte); }
 :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .o9-ind b { color: var(--tf-tinta); }
 /* o que se clica: azul claro, legível */
-:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.o9-num, .o9-num:hover, .d9-est--curso, .o9-est svg, .d9-est--curso svg, .mt__mais, .mt__mais svg, .mt__anim, .mt__anim span, .mt__anim svg) { color: var(--tf-azul-t); }
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.o9-num, .o9-num:hover, .d9-est--curso, .mt__mais, .mt__anim, .mt__anim span) { color: var(--tf-tinta); text-decoration: underline; text-decoration-color: #0063aa; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 @media (prefers-color-scheme: dark) {
 :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
-  --tf-fundo: #0e1520; --tf-sup: #162030; --tf-sup-2: #1d2939; --tf-borda: #2b3a50; --tf-borda-forte: #3d5070;
-  --tf-tinta: #eef3f9; --tf-tinta-2: #b4c4d8; --tf-tinta-3: #93a7c0;
-  --tf-azul-t: #6aaee3; --tf-azul-suave: #13304f; --tf-azul-suave-2: #1b4470;
-  --gp-topo: #111a26; --gp-lado: #111a26; --g-barra: #111a26;
+  --tf-fundo: #0c1620; --tf-sup: #13212e; --tf-sup-2: #1a2b3a; --tf-borda: #28394a; --tf-borda-forte: #3a5064;
+  --tf-tinta: #eef4f8; --tf-tinta-2: #b3c6d4; --tf-tinta-3: #91a9ba;
+  --tf-azul-t: #0063aa; --tf-azul-suave: #0f2f4a; --tf-azul-suave-2: #0a4675;
+  --gp-topo: #0f1b27; --gp-lado: #0f1b27; --g-barra: #0f1b27;
 }
 :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .mtc-sec { --mtc-azul: var(--tf-azul-t); }
 /* menu: texto claro, ícones mais apagados; o ativo continua laranja */
@@ -217,9 +220,22 @@
 :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .lado { background: var(--gp-lado); }
 /* títulos em azul ROMAFE claro (4 dez., tarde, ela: «título devem ter cor diferente! um destaque em termos de cor»);
    cabeçalhos de tabela em cinzento-azulado */
-:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t, .c9-h) { color: var(--tf-azul-t); }
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t, .c9-h) { color: var(--tf-tinta); box-shadow: inset 4px 0 0 #0063aa; padding-left: 14px; }
 :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) thead th { color: var(--tf-tinta-3); background: var(--tf-sup-2); border-bottom-color: var(--tf-borda-forte); }
 :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .o9-ind b { color: var(--tf-tinta); }
 /* o que se clica: azul claro, legível */
-:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.o9-num, .o9-num:hover, .d9-est--curso, .o9-est svg, .d9-est--curso svg, .mt__mais, .mt__mais svg, .mt__anim, .mt__anim span, .mt__anim svg) { color: var(--tf-azul-t); }
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.o9-num, .o9-num:hover, .d9-est--curso, .mt__mais, .mt__anim, .mt__anim span) { color: var(--tf-tinta); text-decoration: underline; text-decoration-color: #0063aa; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+}
+
+/* (4 dez., fim da tarde) escuro, só com o azul ROMAFE: os textos que estavam a #0063aa e não se liam (~2,6:1).
+   O escolhido nos botões de vista fica com fundo #0063aa e texto branco; as etiquetas pequenas (contagens,
+   «Usada pela sua empresa», marca das novidades, papel no conjunto) em cinzento-azulado; «À primeira.» no
+   laranja ROMAFE. O logótipo fica #0063aa. */
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .g9-seg__b[aria-pressed="true"], :root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .g9-seg__b[aria-pressed="true"] :is(span, svg) { background: #0063aa; color: #ffffff; }
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mtc-estado, .c9-bloco__n, .c9-marca__eu, .c9-nov__m, .v9-conj__sobre, .v9-conj__papel, .g9-card__tipo, .t9-mono, .v9-nov__marca, .v9-razao__base) { color: var(--tf-tinta-2); }
+:root:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .v9-heroi__t span { color: #f58220; }
+@media (prefers-color-scheme: dark) {
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .g9-seg__b[aria-pressed="true"], :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .g9-seg__b[aria-pressed="true"] :is(span, svg) { background: #0063aa; color: #ffffff; }
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) :is(.mtc-estado, .c9-bloco__n, .c9-marca__eu, .c9-nov__m, .v9-conj__sobre, .v9-conj__papel, .g9-card__tipo, .t9-mono, .v9-nov__marca, .v9-razao__base) { color: var(--tf-tinta-2); }
+:root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .v9-heroi__t span { color: #f58220; }
 }
