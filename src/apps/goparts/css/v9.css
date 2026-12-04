@@ -481,3 +481,12 @@ html[data-animacoes="nao"] .v9-esq__l, html[data-animacoes="nao"] .v9-msg--esper
 @media (max-width: 1100px) {
   .portal--v9 .v9-empresa__grelha { grid-template-columns: 1fr; }
 }
+
+/* (4 dez. 2026) Início V9, a seguir ao «um só nível de caixa»:
+   1. A peça 3D desmonta-se em menos scroll: o palco passa de 190vh para 160vh (no telemóvel, 150vh), para
+      «Para a sua empresa» chegar mais cedo. O progresso da cena é proporcional à altura, os passos ficam iguais.
+   2. «Continuar de onde ficaste»: o aviso «Os 2 em falta chegam a…» deixa de ser uma caixa laranja dentro do
+      cartão; fica uma linha de texto com o traço laranja à esquerda. */
+.portal--v9 .mt__palco:not(.is-estatico) { height: 160vh; }
+.v9 .mtc-falta { padding: 2px 0 2px 10px; border-radius: 0; background: none; font-weight: 600; }
+@media (max-width: 899.98px) { .portal--v9 .mt__palco:not(.is-estatico) { height: 150vh; } }
