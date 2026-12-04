@@ -5,7 +5,7 @@
    risca azul (sem bordas laranja). Estados com ícone + texto; a cor só reforça. Transições 120–200 ms.
    Só tokens (--c-*), por isso claro e escuro.
    ========================================================= */
-.hx { --hx-azul: #147dc0; --hx-azul-t: #0f6aa6; display: grid; align-content: start; gap: 16px; padding: 24px 28px 48px; min-width: 0; }
+.hx { --hx-azul: #0063aa; --hx-azul-t: #0f6aa6; display: grid; align-content: start; gap: 16px; padding: 24px 28px 48px; min-width: 0; }
 [data-theme="dark"] .hx { --hx-azul-t: #5cb0ea; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hx { --hx-azul-t: #5cb0ea; } }
 .hx svg { flex: none; }
@@ -223,14 +223,14 @@ th[aria-sort="ascending"] .hx__ordenar svg, th[aria-sort="descending"] .hx__orde
 .dvn__passos li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--c-texto-3); }
 .dvn__passos li span { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--c-borda-forte); font-size: 12px; font-weight: 700; }
 .dvn__passos li[aria-current] { color: var(--c-texto); font-weight: 600; }
-.dvn__passos li[aria-current] span { border-color: var(--hx-azul, #147dc0); background: var(--hx-azul, #147dc0); color: #fff; }
+.dvn__passos li[aria-current] span { border-color: var(--hx-azul, #0063aa); background: var(--hx-azul, #0063aa); color: #fff; }
 .dvn__passos li.is-feito span { border-color: var(--c-ok); color: var(--c-ok); }
 .dvn__passo { margin: 0; padding: 16px 0 0; border: 0; min-width: 0; }
 .dvn__passo[hidden] { display: none; }
 .dvn__guias, .dvn__arts { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
 .dvn__guia, .dvn__art { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 12px; border: 1px solid var(--c-borda); border-radius: var(--r-md); background: var(--c-superficie-2); cursor: pointer; }
-.dvn__guia:has(input:checked), .dvn__arts li:has(input:checked) .dvn__art { border-color: var(--hx-azul, #147dc0); box-shadow: inset 3px 0 0 var(--hx-azul, #147dc0); }
-.dvn__guia input, .dvn__art input { width: 18px; height: 18px; accent-color: #147dc0; }
+.dvn__guia:has(input:checked), .dvn__arts li:has(input:checked) .dvn__art { border-color: var(--hx-azul, #0063aa); box-shadow: inset 3px 0 0 var(--hx-azul, #0063aa); }
+.dvn__guia input, .dvn__art input { width: 18px; height: 18px; accent-color: #0063aa; }
 .dvn__guia span, .dvn__art span { display: grid; gap: 2px; font-size: 14px; color: var(--c-texto); }
 .dvn__guia b { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
 .dvn__guia small, .dvn__art small { font-size: 12.5px; color: var(--c-texto-2); }
@@ -241,7 +241,7 @@ th[aria-sort="ascending"] .hx__ordenar svg, th[aria-sort="descending"] .hx__orde
 .dvn__rotulo { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--c-texto); }
 .dvn__rotulo small { font-weight: 400; color: var(--c-texto-2); }
 .dvn__texto { width: 100%; padding: 10px 12px; border: 1px solid var(--c-borda-forte); border-radius: var(--r-md); background: var(--c-superficie); color: var(--c-texto); font: inherit; font-size: 15px; resize: vertical; }
-.dvn__texto:focus, .dvn__qtd input:focus { outline: 2px solid #147dc0; outline-offset: 1px; }
+.dvn__texto:focus, .dvn__qtd input:focus { outline: 2px solid #0063aa; outline-offset: 1px; }
 .dvn__erro { margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--c-erro); }
 .dvn__erro:empty { display: none; }
 .dvn__pe { display: flex; justify-content: space-between; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--c-borda); }
@@ -269,6 +269,6 @@ th[aria-sort="ascending"] .hx__ordenar svg, th[aria-sort="descending"] .hx__orde
 .portal :is(.lst__pilula, .lst__chip, .ini3__filtro, .ped4__etapa-f, .tec__pilula):hover { border-color: var(--c-texto-3); color: var(--c-texto); }
 .portal :is(.lst__pilula, .ped4__etapa-f, .tec__pilula, .ini3__filtro)[aria-pressed="true"],
 .portal :is(.lst__chip, .ini3__filtro)[aria-selected="true"] {
-  border-color: color-mix(in srgb, #147dc0 70%, var(--c-borda)); background: color-mix(in srgb, #147dc0 14%, var(--c-superficie-2)); color: var(--c-texto); }
+  border-color: color-mix(in srgb, #0063aa 70%, var(--c-borda)); background: color-mix(in srgb, #0063aa 14%, var(--c-superficie-2)); color: var(--c-texto); }
 .portal :is(.lst__pilula, .tec__pilula) :is(span, small) { font-variant-numeric: tabular-nums; }
 .portal .hx__chips li { border-radius: var(--r-md); height: 32px; }

@@ -6,14 +6,14 @@
    com «reduzir movimento» ou «Desligar animações», tudo no sítio. Sem roxos, sem vidro, sem brilhos.
    ========================================================= */
 .portal--v9 {
-  --v9-azul: #0063aa; --v9-azul-t: var(--gp-azul-vivo, #147dc0); --v9-azul-suave: rgba(20, 125, 192, .1);
+  --v9-azul: #0063aa; --v9-azul-t: var(--gp-azul-vivo, #0063aa); --v9-azul-suave: rgba(0, 99, 170, .1);
   --v9-acao: var(--c-acao); --v9-ok: var(--c-ok); --v9-aviso: var(--c-aviso); --v9-erro: var(--c-erro);
   --v9-curva: cubic-bezier(.22, 1, .36, 1); --v9-sai: cubic-bezier(.4, 0, 1, 1);
   --v9-d1: 140ms; --v9-d2: 220ms; --v9-d3: 420ms;
   --v9-sombra: 0 1px 2px rgb(13 21 32 / .06), 0 8px 24px rgb(13 21 32 / .08);
   --v9-sombra-alta: 0 2px 6px rgb(13 21 32 / .08), 0 22px 48px rgb(13 21 32 / .16);
   --v9-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --v9-traco: rgba(20, 125, 192, .08);
+  --v9-traco: rgba(0, 99, 170, .08);
 }
 [data-theme="dark"] .portal--v9 { --v9-azul-suave: rgba(58, 154, 216, .14); --v9-traco: rgba(58, 154, 216, .1); --v9-sombra: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .28); --v9-sombra-alta: 0 2px 6px rgb(0 0 0 / .35), 0 22px 48px rgb(0 0 0 / .45); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .portal--v9 { --v9-azul-suave: rgba(58, 154, 216, .14); --v9-traco: rgba(58, 154, 216, .1); --v9-sombra: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .28); --v9-sombra-alta: 0 2px 6px rgb(0 0 0 / .35), 0 22px 48px rgb(0 0 0 / .45); } }
@@ -431,7 +431,7 @@ html[data-animacoes="nao"] .v9-esq__l, html[data-animacoes="nao"] .v9-msg--esper
    Partilhado pelos ecrãs V9 (classe .portal--fundo9). Sem roxos nem brilhos. */
 /* :root .portal.portal--lateral… para vencer o tema (tema-galaxia: :root.tema-galaxia-claro .portal--lateral) */
 :root .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
-  --v9-fundo: #f4f7fa; --v9-luz: rgba(20, 125, 192, .09); --v9-grelha: rgba(20, 125, 192, .055);
+  --v9-fundo: #f4f7fa; --v9-luz: rgba(0, 99, 170, .09); --v9-grelha: rgba(0, 99, 170, .055);
   background:
     radial-gradient(1100px 520px at 72% -80px, var(--v9-luz), transparent 70%),
     linear-gradient(var(--v9-grelha) 1px, transparent 1px) 0 0 / 40px 40px,

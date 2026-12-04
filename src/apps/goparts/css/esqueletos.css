@@ -9,8 +9,8 @@
    Carregado no fim (main.ts) para valer sobre os esqueletos de cada ecrã.
    ========================================================= */
 :root { --sk-base: #e2eaf6; --sk-luz: rgb(255 255 255 / .75); }
-:root[data-theme="dark"] { --sk-base: rgb(141 184 255 / .09); --sk-luz: rgb(169 200 255 / .14); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sk-base: rgb(141 184 255 / .09); --sk-luz: rgb(169 200 255 / .14); } }
+:root[data-theme="dark"] { --sk-base: rgb(0 99 170 / .14); --sk-luz: rgb(0 99 170 / .24); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sk-base: rgb(0 99 170 / .14); --sk-luz: rgb(0 99 170 / .24); } }
 
 :root .esq-camada { --esq-base: var(--sk-base); --esq-luz: var(--sk-luz); }
 :root :is(.esq-camada__b, .v9-esq__l, .v9-esq__linha b, .v9-esq__linha span i, .c9-esq__b i, .c9-esq__b b, .c9-esq__b span, .g9-esq__c i, .g9-esq__c b, .g9-esq__c span, .p9-esq__r i, .p9-esq__r b, .p9-esq__r em, .v9-msg--espera i) {
