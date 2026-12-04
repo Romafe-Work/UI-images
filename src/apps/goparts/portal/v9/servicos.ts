@@ -119,7 +119,7 @@ const compat: CompatibilidadeTecnica = {
   paraEquipamento: () => [],
 };
 
-/* o parque: os equipamentos de demonstração e as viaturas da conta (as da Garagem, guardadas no navegador) */
+/* o parque: as viaturas da conta (as da Garagem, guardadas no navegador) */
 const CHAVE_ASSOC = 'goparts:g9:associadas';
 const lerJ = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : d; } catch { return d; } };
 const FAVS = 'goparts:g9:favoritos';
@@ -129,9 +129,8 @@ const carros = () => lerJ<Carro[]>(CHAVE_GARAGEM, GARAGEM);
 const parque: ParqueEquipamentos = {
   lista() {
     const f = favoritosG9();
-    const ind: Equipamento[] = EQUIPAMENTOS_DEMO.map((e) => ({ ...e, favorito: f[e.id] ?? !!e.favorito, origem: 'demo' as const }));
     const viat: Equipamento[] = carros().map((c) => ({ id: `v-${c.matricula}`, nome: nomeCarro(c), codigo: c.matricula, tipo: 'Viatura', marca: marcaNome(c.marca), modelo: modeloCurto(c.marca, c.modelo), instalacao: 'Frota da oficina', unidade: 'Oficina do Porto', linha: 'Viaturas de clientes', posto: c.nome ?? '', favorito: f[`v-${c.matricula}`] ?? !!c.favorito, origem: 'conta' as const, matricula: c.matricula, carro: c }));
-    return [...ind, ...viat];
+    return viat;
   },
   equipamento: (id) => parque.lista().find((e) => e.id === id),
   componentes(id) {

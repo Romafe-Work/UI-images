@@ -88,3 +88,57 @@ body:has(.demo-barra:not([hidden])) .bot { bottom: 112px; }
 .sg__brinde button { flex: none; padding: 0; border: 0; background: none; color: #5cb0ea; font: inherit; font-weight: 700; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) { .sg__brinde { animation: sg-brinde 180ms ease-out; } }
 @keyframes sg-brinde { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* (4 dez.) o assistente com a cara do Bot Peça a Peça da V9 (ela: «quero assim pela app toda»): botão em pílula azul ROMAFE
+   com o rolamento e o nome; o painel com o selo, o nome e a frase; as mensagens e os atalhos no mesmo tom */
+.bot__abrir { display: inline-flex; align-items: center; gap: 10px; width: auto; height: 50px; padding: 0 20px 0 14px; border-radius: 999px; background: #1552b8; font: 700 14.5px/1 var(--f-base, system-ui, sans-serif); box-shadow: 0 10px 24px rgb(0 40 80 / .3); }
+.bot__abrir:hover { background: #0a3a85; transform: translateY(-2px); }
+.bot__abrir[aria-expanded="true"] { background: #0a3a85; }
+.bot__abrir .v9-marca, .bot__selo .v9-marca { width: 26px; height: 26px; }
+.bot__selo { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #1552b8; color: #fff; }
+.bot__selo .v9-marca { width: 24px; height: 24px; }
+.bot__topo { gap: 10px; padding: 12px 12px 12px 16px; }
+.bot__nome { flex: 1; min-width: 0; }
+.bot__nome h2 { margin: 0; font-size: 15.5px; font-weight: 800; }
+.bot__nome p { margin: 0; font-size: 12.5px; color: var(--c-texto-2, #adb7c1); }
+.bot__acao { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; }
+.bot__acao:hover { background: var(--c-superficie-2, #323c46); color: var(--c-texto, #f4f5f6); }
+.bot__painel { width: min(400px, calc(100vw - 32px)); height: min(560px, calc(100dvh - 180px)); border-radius: 14px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .55); }
+.bot__msg { max-width: 100%; padding: 10px 12px; font-size: 14px; line-height: 1.5; }
+.bot__msg--eu { max-width: 85%; background: #1552b8; }
+.bot__sugestoes button { border-radius: 999px; }
+.bot__form .btn { border-radius: 999px; }
+.bot__form input { border-radius: 999px; padding: 0 14px; }
+@media (max-width: 720px) { .bot__abrir { width: 54px; height: 54px; padding: 0; justify-content: center; } .bot__abrir-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .bot__abrir:hover { transform: none; } }
+/* as cores do painel V9 (tema-oficina: --tf-*), aqui fora do portal: claro e o azul-marinho do escuro */
+.bot { --b-sup: #ffffff; --b-sup-2: #f2f6fd; --b-borda: #dce6f5; --b-borda-forte: #b8cbe8; --b-tinta: #0d2f6e; --b-tinta-2: #3a5680; --b-ligacao: #1552b8; --b-fundo: #f7faff; }
+[data-theme="dark"] .bot { --b-sup: #10141f; --b-sup-2: #171d2c; --b-borda: #242d42; --b-borda-forte: #34405c; --b-tinta: #f3f7fb; --b-tinta-2: #c3d4e6; --b-ligacao: #8db8ff; --b-fundo: #07090f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bot { --b-sup: #10141f; --b-sup-2: #171d2c; --b-borda: #242d42; --b-borda-forte: #34405c; --b-tinta: #f3f7fb; --b-tinta-2: #c3d4e6; --b-ligacao: #8db8ff; --b-fundo: #07090f; } }
+.bot .bot__painel { border-color: var(--b-borda-forte); background: var(--b-sup); color: var(--b-tinta); }
+.bot .bot__topo, .bot .bot__form { border-color: var(--b-borda); }
+.bot .bot__nome p { color: var(--b-tinta-2); }
+.bot .bot__acao { color: var(--b-tinta-2); }
+.bot .bot__acao:hover { background: var(--b-sup-2); color: var(--b-tinta); }
+.bot .bot__msg:not(.bot__msg--eu) { background: var(--b-sup-2); color: var(--b-tinta); }
+.bot .bot__ir { color: var(--b-ligacao); }
+.bot .bot__sugestoes button { border-color: var(--b-borda-forte); background: var(--b-sup); color: var(--b-tinta); }
+.bot .bot__sugestoes button:hover { border-color: var(--b-ligacao); }
+.bot .bot__form input { border-color: var(--b-borda-forte); background: var(--b-fundo); color: var(--b-tinta); }
+
+/* (4 dez.) o comparador ponto a ponto (sugestoes.ts, tabelaComparacao) */
+.sg__tab { margin-top: 28px; }
+.sg__tab-t { margin: 0; font-size: 20px; font-weight: 800; }
+.sg__tab-sub { margin: 4px 0 12px; font-size: 14px; color: var(--c-texto-2); }
+.sg__tab-caixa { overflow-x: auto; border: 1px solid var(--c-borda); border-radius: var(--r-md, 8px); background: var(--c-superficie); }
+.sg__tabela { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sg__tabela th, .sg__tabela td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--c-borda); white-space: nowrap; }
+.sg__tabela tbody tr:last-child > * { border-bottom: 0; }
+.sg__tabela thead th { vertical-align: bottom; background: var(--c-superficie-2); }
+.sg__tabela thead th span { display: block; font-size: 12px; font-weight: 600; color: var(--c-texto-2); }
+.sg__tabela thead th b { display: block; font-family: var(--f-mono, monospace); font-size: 14.5px; }
+.sg__tabela thead th small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--c-marca, #1552b8); }
+.sg__tabela tbody th { font-weight: 600; color: var(--c-texto-2); }
+.sg__tabela td.is-escolhida, .sg__tabela th.is-escolhida { background: color-mix(in srgb, var(--c-marca, #1552b8) 7%, transparent); }
+.sg__tabela td.is-melhor { font-weight: 800; color: var(--c-ok, #1f9d55); }
+.sg__tabela td.is-melhor::before { content: "✓ "; }

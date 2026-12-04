@@ -8,7 +8,7 @@
    - Abrir uma aplicação: o cartão espera e a página dela abre (as do protótipo).
    - A abertura (a cena da esquerda) corre uma vez por visita; com «reduzir movimento», nada se anima.
    ========================================================= */
-import { mostrar, transitar } from '../../../comum/ecras';
+import { mostrar, mostrarVersao, transitar } from '../../../comum/ecras';
 import { L } from '../../goparts/portal/inicio-espaco';
 import eye from 'lucide-static/icons/eye.svg?raw';
 import eyeOff from 'lucide-static/icons/eye-off.svg?raw';
@@ -22,6 +22,8 @@ const roda = '<span class="id__roda" aria-hidden="true"></span>';
 const valido = (s: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s.trim());
 
 function ir(id: string): void { transitar(() => { mostrar(id); }); }
+/* (4 dez.) ela: «depois [do login] abre no novo screen que te pedi»: entrar leva sempre à escolha nova (03 v3: Peça A Peça ou Pick) */
+function irEscolha(): void { transitar(() => { mostrar('aplicacoes'); mostrarVersao('v3'); }); }
 function vivo(): HTMLElement | null { return document.querySelector<HTMLElement>('.ecra:not([hidden]) > .versao:not([hidden]) .id'); }
 function abanar(el: Element | null): void { if (el && !quieto()) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 220 }); }
 async function ocupar(b: HTMLButtonElement, texto: string, ms: number): Promise<() => void> {
@@ -63,10 +65,10 @@ async function submeter(form: HTMLFormElement): Promise<void> {
     if (inp.value.toLowerCase() === 'errada') { avisoCredenciais(form); inp.value = ''; inp.closest('.id__campo')?.classList.add('is-erro'); inp.focus(); return; }
     /* (22 out.) a sessão comum do protótipo: as aplicações (a abertura do ERP) leem-na para saber se já se entrou */
     try { sessionStorage.setItem('romafe:sessao', sessionStorage.getItem(CHAVE) || 'rui.matos@romafe.pt'); } catch { /* */ }
-    ir('aplicacoes');
+    irEscolha();
     return;
   }
-  if (tipo === 'restaurada') { const repor = await ocupar(b, 'A entrar…', 400); repor(); ir('aplicacoes'); }
+  if (tipo === 'restaurada') { const repor = await ocupar(b, 'A entrar…', 400); repor(); irEscolha(); }
 }
 
 async function abrir(b: HTMLButtonElement): Promise<void> {

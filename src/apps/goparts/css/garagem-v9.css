@@ -300,3 +300,11 @@
 html[data-animacoes="nao"] .g9-fio.is-a-desenhar { stroke-dashoffset: 0; animation: none; }
 /* o foco vai para o título ao abrir (leitores de ecrã); sem contorno, porque não é um controlo */
 .g9-det__t:focus, .g9-det__t:focus-visible { outline: none !important; box-shadow: none !important; border-color: transparent !important; }
+
+/* (3 dez.) o painel do bot com «A consultar»: são cinco filas, não quatro — a conversa é que estica, e nada
+   passa da largura do painel (o texto longo do contexto corta com reticências) */
+.v9-bot__painel:has(> .v9-bot__ctx:not([hidden])) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+.v9-bot__painel { grid-template-columns: minmax(0, 1fr); }
+.v9-bot__painel > * { min-width: 0; }
+/* (3 dez.) o cartão da viatura abre a ficha */
+.g9-frota li[data-matricula] { cursor: pointer; }

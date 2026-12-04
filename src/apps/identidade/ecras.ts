@@ -15,6 +15,7 @@
 import type { Ecra } from '../../comum/tipos';
 import type { IdIdentidade } from './ids';
 import { L } from '../goparts/portal/inicio-espaco';
+import { escolher } from './escolher';
 import mail from 'lucide-static/icons/mail.svg?raw';
 import lock from 'lucide-static/icons/lock.svg?raw';
 import eye from 'lucide-static/icons/eye.svg?raw';
@@ -296,7 +297,7 @@ export function ecrasIdentidade(): Ecra<IdIdentidade>[] {
       ['bloqueada', 'passe-bloqueada', '02.3 · Conta bloqueada', 'Depois de demasiadas tentativas: quanto tempo e como mudar a palavra-passe.'],
       ['sucesso', 'passe-sucesso', '02.4 · Entrou e volta à aplicação', 'Veio do Peça A Peça e tem acesso: volta logo a ele, sem passar pela escolha.'],
     ], passe),
-    { id: 'aplicacoes', nome: '03 · Onde queres trabalhar?', fluxo: FLUXO, objetivo: 'Com várias aplicações e sem destino pedido: os cartões das aplicações autorizadas, do registo; as que não abrem daqui dizem porquê.', versoes: um(aplicacoes(), NOTA) },
+    { id: 'aplicacoes', nome: '03 · Onde queres trabalhar?', fluxo: FLUXO, objetivo: 'Com várias aplicações e sem destino pedido: os cartões das aplicações autorizadas, do registo; as que não abrem daqui dizem porquê.', versoes: [...um(aplicacoes(), NOTA), { id: 'v3', nota: 'Só o Peça A Peça e o PartPicker (4 dez.; ela: «escolher se quero ir para a app do pick ou para a app do peça a peça», «algo simples e bem ROMAFE»): o ROMAFE com o risco laranja, a saudação e dois cartões grandes — onde cada uma corre e «Entrar»', html: escolher() }] },
     ...est<EstApps>('aplicacoes', [
       ['a-abrir', 'apps-a-abrir', '03.1 · A abrir o ERP', 'Depois de escolher: o cartão espera e a página muda.'],
       ['uma', 'apps-uma', '03.2 · Uma só aplicação', 'Só o ERP está autorizado: abre-se logo, sem escolha.'],

@@ -131,7 +131,7 @@ function pintarContexto(p: HTMLElement): void {
   sel.hidden = c.tipo === 'pesquisa' || c.tipo === 'catalogo' || c.tipo === 'pedido';
   sel.innerHTML = `<option value="">Mudar…</option>${S.parque.lista().map((e) => `<option value="${esc(e.id)}"${e.id === c.id ? ' disabled' : ''}>${esc(e.codigo)} · ${esc(e.nome)}</option>`).join('')}`;
 }
-const rotuloDe = (id: string) => { const e = S.parque.equipamento(id); return e ? `${e.nome} ${e.codigo} — ${e.linha}` : id; };
+const rotuloDe = (id: string) => { const e = S.parque.equipamento(id); return e ? (e.carro ? `${e.nome} ${e.codigo}` : `${e.nome} ${e.codigo} — ${e.linha}`) : id; };
 export { rotuloDe };
 type EstadoBot = { aberto: boolean; intencao: string };
 const botDe = (p: HTMLElement) => p.querySelector<HTMLElement>('[data-v9-bot]')!;

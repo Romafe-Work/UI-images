@@ -1,0 +1,22 @@
+/* =========================================================
+   PEÇA A PEÇA — 15 · Minha lista V9 (4 dez. 2026). portal/v9/lista-v9.ts + comportamento/lista-v9.ts.
+   Tudo o resto vem dos Pedidos V9 (o9-*), dos documentos V9 (d9-*) e de v9.css; aqui só o que não tem classe.
+   ========================================================= */
+main.l9 { transform: none !important; }
+.l9-nome { display: grid; justify-items: start; gap: 1px; }
+.l9-nome small { font-size: 12.5px; color: var(--i3-tinta-2); }
+.l9-carro { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.l9-carro__s { display: inline-grid; place-items: center; width: 44px; height: 22px; color: var(--i3-tinta-2); }
+.l9-carro__s svg { width: 100%; height: 100%; }
+.l9-carro--sem { color: var(--i3-tinta-2); }
+.l9-parcial { display: block; font-size: 11.5px; font-weight: 700; color: var(--c-aviso); }
+.l9-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-md); background: var(--i3-sup-2); color: var(--v9-azul-t); }
+.l9-ic svg { width: 18px; height: 18px; }
+.l9 .o9-l__t .v9-disp { margin-top: 2px; font-size: 12px; }
+.l9-disp--nada i { background: var(--i3-borda-forte); }
+.l9 .o9-card__corpo .o9-art__g:first-child { margin-top: 12px; }
+.l9-vazia { margin: 12px 0 0; }
+.l9 .o9-det .g9-sub svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .portal--l9 *, .portal--l9 *::before, .portal--l9 *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}

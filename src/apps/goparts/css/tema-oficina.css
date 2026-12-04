@@ -1,0 +1,169 @@
+/* =========================================================
+   PEÇA A PEÇA — tema «oficina»: azul ROMAFE + laranja, superfícies brancas, hierarquia clara (3 dez. 2026)
+   Ela: «está muito azul de IA não gosto!!!», «não quero preto», «quero cores que identifiquem a romafe como azul e
+   laranja», «e dar destaque às coisas mais importantes», «cinza é feio!!!», «azul marinho com mais vida», «azul mais escuro».
+   - O azul entra como cor de marca SÓLIDA, não como atmosfera («azul marinho com mais vida», «azul mais escuro»): azul-marinho
+     escuro e saturado #0A3A85 (títulos, menu, cabeçalhos, texto forte, Bot), azul #1552B8 (ligações, estados, hover) e azul muito
+     claro #EAF1FC (fundos de destaque). O logótipo fica no #0063AA. Sem luzes, gradientes, quadrícula nem brilhos.
+   - Superfícies brancas; fundo da página quase branco com um toque de azul (#F7FAFF), liso.
+     Bordas em azul muito claro; texto em azul-marinho (#0D2F6E) e azul-ardósia (#3A5680, #4A6690). Nada de cinzento.
+   - Laranja: a ação principal (#B95400 com texto branco, AA), o item ativo do menu, o que está escolhido; o laranja
+     da marca (#F58220) nos traços e marcas.
+   - Hierarquia: 1.º a ação e a atenção (laranja / aviso, peso), 2.º número do documento, total, estado e indicador
+     escolhido (azul sólido, tipo forte), 3.º o resto (azul-ardósia, mais leve, menos bordas).
+   - Escuro: azul-marinho vivo liso (#0B2A5C) (nunca preto nem cinzento), o mesmo azul e laranja, mais claros onde são texto.
+   Entra por @import no topo do v9.css e só toca nos ecrãs V9 (.portal--v9 / .portal--fundo9). Os seletores levam
+   :root repetido para vencer o v9.css, o tema-galaxia, o legibilidade e o tema-romafe (e o bloco @media escuro dele).
+   ========================================================= */
+
+/* ---------- tokens: claro ---------- */
+:root:root:root .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
+  --tf-azul: #0a3a85; --tf-azul-t: #0a3a85; --tf-azul-vivo: #1552b8; --tf-azul-premido: #082f6e; --tf-azul-suave: #eaf1fc; --tf-azul-suave-2: #d3e2f8;
+  --tf-laranja: #f58220; --tf-laranja-bt: #b95400; --tf-laranja-t: #a34c00; --tf-laranja-premido: #9e4800; --tf-laranja-suave: #fef1e6;
+  --tf-aviso: #e0a100; --tf-aviso-t: #8a4b00; --tf-aviso-suave: #fff6e0;
+  --tf-fundo: #f7faff; --tf-sup: #ffffff; --tf-sup-2: #f2f6fd; --tf-borda: #dce6f5; --tf-borda-forte: #b8cbe8;
+  --tf-tinta: #0d2f6e; --tf-tinta-2: #3a5680; --tf-tinta-3: #4a6690;
+  --tf-sobre-azul: #ffffff;
+
+  --c-logotipo: #0063aa;
+  --gp-azul: var(--tf-azul); --gp-azul-vivo: var(--tf-azul); --gp-laranja: var(--tf-laranja);
+  --gp-topo: var(--tf-sup); --gp-lado: var(--tf-sup); --gp-lado-ativo: var(--tf-laranja-suave); --gp-lado-tinta: var(--tf-tinta); --gp-lado-tinta-2: var(--tf-tinta-2);
+  --c-portal-fundo: var(--tf-fundo); --c-superficie: var(--tf-sup); --c-superficie-2: var(--tf-sup-2); --c-superficie-3: var(--tf-sup-2);
+  --c-borda: var(--tf-borda); --c-borda-forte: var(--tf-borda-forte);
+  --c-texto: var(--tf-tinta); --c-texto-2: var(--tf-tinta-2); --c-texto-3: var(--tf-tinta-3);
+  --c-marca: var(--tf-azul-vivo); --c-marca-suave: var(--tf-azul-suave);
+  --c-acao: var(--tf-laranja-bt); --c-acao-premido: var(--tf-laranja-premido); --c-acao-suave: var(--tf-laranja-suave); --c-acao-marcador: var(--tf-laranja);
+  --i3-fundo: var(--tf-fundo); --i3-sup: var(--tf-sup); --i3-sup-2: var(--tf-sup-2); --i3-borda: var(--tf-borda); --i3-borda-forte: var(--tf-borda-forte);
+  --i3-tinta: var(--tf-tinta); --i3-tinta-2: var(--tf-tinta-2); --i3-tinta-3: var(--tf-tinta-3);
+  --i3-azul: var(--tf-azul-t); --i3-azul-suave: var(--tf-azul-suave);
+  --v9-azul: var(--tf-azul); --v9-azul-t: var(--tf-azul-t); --v9-azul-suave: var(--tf-azul-suave);
+  --v9-acao: var(--tf-laranja-bt); --v9-traco: transparent;
+  --v9-sombra: 0 1px 2px rgb(13 47 110 / .05), 0 6px 18px rgb(13 47 110 / .05);
+  --v9-sombra-alta: 0 2px 6px rgb(13 47 110 / .08), 0 20px 44px rgb(13 47 110 / .12);
+  --v9-fundo: var(--tf-fundo); --v9-luz: transparent; --v9-calor: transparent; --v9-grelha: transparent;
+}
+
+/* ---------- tokens: escuro (azul-marinho ROMAFE liso; nunca preto nem cinzento) ---------- */
+:root:root[data-theme="dark"] .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
+  --tf-azul: #1552b8; --tf-azul-t: #8db8ff; --tf-azul-vivo: #a9c8ff; --tf-azul-premido: #0a3a85; --tf-azul-suave: #13213f; --tf-azul-suave-2: #22519a;
+  --tf-laranja-t: #ff9a45; --tf-laranja-suave: #4a3018; --tf-aviso-t: #ffc94d; --tf-aviso-suave: #45360c;
+  --tf-fundo: #07090f; --tf-sup: #10141f; --tf-sup-2: #171d2c; --tf-borda: #242d42; --tf-borda-forte: #34405c;
+  --tf-tinta: #f3f7fb; --tf-tinta-2: #c3d4e6; --tf-tinta-3: #a3bad2;
+  --c-logotipo: #0063aa;
+  --gp-topo: #07090f; --gp-lado: #07090f; --gp-lado-tinta-2: var(--tf-tinta-2);
+  --g-fundo: var(--tf-fundo); --g-barra: #07090f; --g-sup: var(--tf-sup); --g-sup-2: var(--tf-sup); --g-elevado: var(--tf-sup-2);
+  --g-borda: var(--tf-borda); --g-borda-forte: var(--tf-borda-forte);
+  --g-tinta: var(--tf-tinta); --g-tinta-2: var(--tf-tinta-2); --g-tinta-3: var(--tf-tinta-3);
+  --g-azul: var(--tf-azul); --g-azul-tinta: var(--tf-azul-t); --g-azul-suave: var(--tf-azul-suave);
+  --v9-sombra: 0 1px 2px rgb(3 14 36 / .3), 0 8px 22px rgb(3 14 36 / .22);
+  --v9-sombra-alta: 0 2px 6px rgb(3 14 36 / .34), 0 22px 48px rgb(3 14 36 / .36);
+}
+@media (prefers-color-scheme: dark) {
+  :root:root:root:not([data-theme="light"]) .portal.portal--lateral:is(.portal--v9, .portal--fundo9) {
+    --tf-azul: #1552b8; --tf-azul-t: #8db8ff; --tf-azul-vivo: #a9c8ff; --tf-azul-premido: #0a3a85; --tf-azul-suave: #13213f; --tf-azul-suave-2: #22519a;
+    --tf-laranja-t: #ff9a45; --tf-laranja-suave: #4a3018; --tf-aviso-t: #ffc94d; --tf-aviso-suave: #45360c;
+    --tf-fundo: #07090f; --tf-sup: #10141f; --tf-sup-2: #171d2c; --tf-borda: #242d42; --tf-borda-forte: #34405c;
+    --tf-tinta: #f3f7fb; --tf-tinta-2: #c3d4e6; --tf-tinta-3: #a3bad2;
+    --c-logotipo: #0063aa;
+    --gp-topo: #07090f; --gp-lado: #07090f; --gp-lado-tinta-2: var(--tf-tinta-2);
+    --g-fundo: var(--tf-fundo); --g-barra: #07090f; --g-sup: var(--tf-sup); --g-sup-2: var(--tf-sup); --g-elevado: var(--tf-sup-2);
+    --g-borda: var(--tf-borda); --g-borda-forte: var(--tf-borda-forte);
+    --g-tinta: var(--tf-tinta); --g-tinta-2: var(--tf-tinta-2); --g-tinta-3: var(--tf-tinta-3);
+    --g-azul: var(--tf-azul); --g-azul-tinta: var(--tf-azul-t); --g-azul-suave: var(--tf-azul-suave);
+    --v9-sombra: 0 1px 2px rgb(3 14 36 / .3), 0 8px 22px rgb(3 14 36 / .22);
+    --v9-sombra-alta: 0 2px 6px rgb(3 14 36 / .34), 0 22px 48px rgb(3 14 36 / .36);
+  }
+}
+
+/* ---------- o fundo: liso, sem luz, sem gradiente, sem quadrícula ---------- */
+:root:root:root .portal.portal--lateral:is(.portal--v9, .portal--fundo9) { background: var(--tf-fundo); }
+:root:root .portal.portal--lateral:is(.portal--v9, .portal--fundo9) .portal__topo { background: var(--gp-topo); box-shadow: inset 0 -1px 0 var(--tf-borda); }
+
+/* ---------- menu lateral: texto e ícones em azul-marinho; o item ativo em laranja ---------- */
+:root:root .portal--v9 .lado__item, :root:root .portal--v9 .lado__item .lado__rotulo { color: var(--tf-azul-t); }
+:root:root .portal--v9 .lado__item > svg { color: var(--tf-azul-t); }
+/* o ativo: texto a laranja escuro (AA, vence o !important do legibilidade.css), ícone e fundo a laranja */
+:root:root:root .portal--v9 .lado__item[aria-current="page"], :root:root:root .portal--v9 .lado__item[aria-current="page"] .lado__rotulo { color: var(--tf-laranja-t) !important; }
+/* os passos da abertura (01, 02, 03) em laranja de texto, legível nos dois temas */
+:root:root .portal--v9 .mt__passo-n { color: var(--tf-laranja-t); }
+:root:root .portal--v9 .lado__item[aria-current="page"] > svg { color: var(--tf-laranja); }
+
+/* ---------- títulos de secção e cabeçalhos de tabela: azul ROMAFE, o cabeçalho com fundo azul suave ---------- */
+:root:root .portal--v9 :is(.mt__sec-t, .v9-mod__t, .g9-grupo__t, .g9-sub-t) { color: var(--tf-azul-t); }
+:root:root .portal--v9 thead th { color: var(--tf-azul-t); background: var(--tf-azul-suave); border-bottom-color: var(--tf-azul-suave-2); }
+:root:root .portal--v9 .v9-heroi__t span { color: var(--tf-azul-t); }
+
+/* ---------- 1.º nível: a ação principal a laranja sólido, texto branco (AA) ---------- */
+:root:root .portal--v9 .btn--acao { background: var(--tf-laranja-bt); border-color: var(--tf-laranja-bt); color: #ffffff; font-weight: 800; }
+:root:root .portal--v9 .btn--acao:hover:not(:disabled) { background: var(--tf-laranja-premido); border-color: var(--tf-laranja-premido); }
+
+/* ---------- o Bot: azul ROMAFE sólido, texto branco, sem brilho ---------- */
+:root:root .portal--v9 .v9-bot__fab { background: var(--tf-azul); color: #ffffff; box-shadow: 0 4px 12px rgb(13 47 110 / .18); }
+:root:root .portal--v9 .v9-bot__fab:hover { background: var(--tf-azul-premido); }
+:root:root .portal--v9 .v9-bot__fab[aria-expanded="true"] { background: var(--tf-azul-premido); color: #ffffff; }
+:root:root .portal--v9 .v9-bot__ponto { border-color: var(--tf-azul); background: var(--tf-laranja); }
+
+/* ---------- os quatro modos da pesquisa: o escolhido em azul sólido, texto branco, traço laranja ---------- */
+:root:root .portal--v9 .p9-modos__marca { display: none; }
+:root:root .portal--v9 .p9-modo svg { color: var(--tf-azul-t); }
+:root:root .portal--v9 .p9-modo small { color: var(--tf-tinta-3); }
+:root:root .portal--v9 .p9-modo[aria-selected="true"] { background: var(--tf-azul); color: #ffffff; box-shadow: inset 0 -3px 0 var(--tf-laranja); }
+:root:root .portal--v9 .p9-modo[aria-selected="true"] :is(svg, small) { color: #ffffff; }
+
+/* ---------- indicadores do topo (Pedidos, Guias, Faturas, Devoluções) ----------
+   Sem borda; o número é o que pesa. O escolhido: azul sólido, texto branco. «Precisam de atenção» com valor:
+   fundo e traço de aviso, número e texto em castanho-âmbar forte. */
+:root:root .portal--v9 .o9-ind { border-color: transparent; background: var(--tf-sup); box-shadow: 0 0 0 1px var(--tf-borda); }
+:root:root .portal--v9 .o9-ind b { color: var(--tf-azul-t); }
+:root:root .portal--v9 .o9-ind span { color: var(--tf-tinta-3); font-weight: 600; }
+:root:root .portal--v9 .o9-ind:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--tf-azul-vivo); border-color: transparent; }
+/* as faturas vencidas e as devoluções por enviar também são 1.º nível quando têm valor */
+:root:root .portal--v9 :is(.o9-ind--atencao, [data-d9-ind="vencida"]):not(:disabled) { box-shadow: 0 0 0 1px var(--tf-borda), inset 3px 0 0 var(--tf-aviso); }
+:root:root .portal--v9 :is(.o9-ind--atencao, [data-d9-ind="vencida"]):not(:disabled):not([aria-pressed="true"]) :is(b, svg) { color: var(--tf-aviso-t); }
+:root:root .portal--v9 .o9-ind[aria-pressed="true"] { background: var(--tf-azul); border-color: transparent; box-shadow: 0 0 0 1px var(--tf-azul), inset 0 -3px 0 var(--tf-laranja); }
+:root:root .portal--v9 .o9-ind[aria-pressed="true"] :is(b, span, svg, .d9-ind__v) { color: #ffffff; }
+:root:root .portal--v9 .o9-ind:disabled { opacity: .45; }
+
+/* ---------- 2.º nível: número do documento, total e estado ---------- */
+:root:root .portal--v9 .o9-num { color: var(--tf-azul-vivo); }
+:root:root .portal--v9 .o9-num:hover { color: var(--tf-azul-vivo); }
+:root:root .portal--v9 .o9-tab td.g9-num, :root:root .portal--v9 .o9-tab .g9-num { color: var(--tf-tinta); font-weight: 700; }
+:root:root .portal--v9 .o9-est { color: var(--tf-tinta); }
+:root:root .portal--v9 :is(.o9-est svg, .d9-est--curso svg) { color: var(--tf-azul-vivo); }
+:root:root .portal--v9 .d9-est--curso { color: var(--tf-azul-vivo); }
+/* 1.º nível dentro da tabela: vencida, por enviar, entrega parcial e o aviso ao lado do estado */
+:root:root .portal--v9 .d9-est--atencao { color: var(--tf-aviso-t); font-weight: 800; }
+:root:root .portal--v9 :is(.d9-est--atencao svg, .o9-atn, .o9-ind--atencao svg) { color: var(--tf-aviso-t); }
+:root:root .portal--v9 .o9-falta { color: var(--tf-aviso-t) !important; font-weight: 800; }
+
+/* ---------- 3.º nível: o resto mais leve, menos bordas e menos cor ---------- */
+:root:root .portal--v9 .o9-tab td { color: var(--tf-tinta-2); border-bottom-color: var(--tf-borda); }
+:root:root .portal--v9 .o9-n, :root:root .portal--v9 .o9-cabeca .gar__sub { color: var(--tf-tinta-3); }
+:root:root .portal--v9 :is(.o9-filtros > summary, .btn:not(.btn--acao)) { border-color: var(--tf-borda-forte); }
+:root:root .portal--v9 :is(.o9-filtros > summary svg, .btn:not(.btn--acao) .btn__icone) { color: var(--tf-tinta-3); }
+:root:root .portal--v9 .o9-filtros > summary b { background: var(--tf-laranja-bt); }
+:root:root .portal--v9 .o9-prog { background: var(--tf-azul-suave); box-shadow: none; }
+
+/* ---------- Garagem V9: o fundo dos cartões (3 dez.; ela: «melhora o bg … não gosto»)
+   Sem riscas diagonais nem traços amarelos: azul-claro ROMAFE liso, o ícone num círculo branco,
+   o posto numa etiqueta branca; o laranja só no hover. ---------- */
+:root:root .portal--v9 :is(.g9-card__chao, .g9-det__media) { background: var(--tf-azul-suave); }
+:root:root .portal--v9 .g9-card__chao { transition: box-shadow var(--v9-d2) ease; }
+:root:root .portal--v9 .g9-card:hover .g9-card__chao { box-shadow: inset 0 -3px 0 var(--tf-laranja); }
+:root:root .portal--v9 .g9-card__posto { top: 10px; left: 10px; padding: 3px 8px; border-radius: 999px; background: var(--tf-sup); color: var(--tf-azul-t); font-size: 11px; box-shadow: 0 1px 2px rgb(10 58 133 / .12); }
+:root:root .portal--v9 .g9-foto--sem { gap: 6px; }
+:root:root .portal--v9 .g9-foto--sem svg { box-sizing: content-box; width: 30px; height: 30px; padding: 15px; border-radius: 50%; background: var(--tf-sup); color: var(--tf-azul-t); box-shadow: 0 2px 6px rgb(10 58 133 / .14); }
+:root:root .portal--v9 .g9-det__media .g9-foto--sem svg { width: 44px; height: 44px; padding: 20px; }
+:root:root .portal--v9 .g9-foto--sem small { color: var(--tf-tinta-2); }
+:root:root .portal--v9 .g9-grupo__t::before { content: ""; align-self: center; width: 4px; height: 18px; border-radius: 2px; background: var(--tf-laranja); }
+
+/* (4 dez.) ela: «quero os headers de todas as páginas iguais»: o mesmo cabeçalho em todos os ecrãs com menu — o
+   título e a frase em cima, à mesma distância do topo, e os botões (ou o selo «Sugestão») à direita, em baixo.
+   Antes, os botões mais altos empurravam o título para baixo (o cabeçalho alinhava tudo pelo fundo). */
+:root:root .portal--lateral :is(.g9-cabeca, .p9-cabeca, .c9-cabeca, .o9-cabeca, .hx__cabeca) {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 0; padding-top: 0;
+}
+:root:root .portal--lateral :is(.g9-cabeca, .p9-cabeca, .c9-cabeca, .o9-cabeca, .hx__cabeca) > :first-child { align-self: flex-start; flex: 1 1 420px; min-width: 0; }
+:root:root .portal--lateral :is(.g9-cabeca, .p9-cabeca, .c9-cabeca, .o9-cabeca, .hx__cabeca) :is(.gar__titulo, .hx__titulo) { margin: 0; font-size: 40px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+:root:root .portal--lateral :is(.g9-cabeca, .p9-cabeca, .c9-cabeca, .o9-cabeca, .hx__cabeca) :is(.gar__sub, .hx__sub) { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--tf-tinta-2, var(--c-texto-2)); }
+:root:root .portal--lateral main.hx { padding-top: 28px; }
