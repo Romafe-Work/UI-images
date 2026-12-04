@@ -493,3 +493,8 @@ html[data-animacoes="nao"] .v9-esq__l, html[data-animacoes="nao"] .v9-msg--esper
 
 /* (4 dez. 2026, noite) o menu lateral começa em cima; centrado na vertical, em ecrãs altos ficava a meio */
 :root:root:not(.gp-lado-recolhido) .portal--lateral:is(.portal--v9, .portal--fundo9) .lado__rolo { justify-content: flex-start; }
+
+/* (4 dez. 2026, noite) Ela: «olha para a app toda, para todos os ecrãs, e reduz os espaços». Em ecrãs altos, as
+   páginas V9 (main em grelha) esticavam as linhas para encher a altura: o cabeçalho, os indicadores, a pesquisa e
+   a contagem ficavam com centenas de píxeis vazios. Todas as páginas começam em cima, com a altura do conteúdo. */
+.portal--lateral:is(.portal--v9, .portal--fundo9) main { align-content: start; }
