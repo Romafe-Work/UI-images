@@ -41,7 +41,7 @@ export function escolher(): string {
     <p class="id-esc__ola">Olá, Rui</p>
     <h1 class="id-esc__titulo">Onde vais trabalhar hoje?</h1>
     <ul class="id-esc__apps" role="list" aria-label="As tuas aplicações">${OPCOES.map(cartao).join('')}</ul>
-    <label class="id-esc__lembrar"><input type="checkbox"><span>Abrir sempre a mesma aplicação neste computador</span></label>
+    <!-- (4 dez.) sem o «Abrir sempre a mesma aplicação neste computador»: não é preciso -->
   </main>
   <!-- (4 dez.) ela: «coloca uma animação a passear»: um rolamento ROMAFE a rolar pela linha do fundo e uma luz azul a passear por trás dos cartões -->
   <div class="id-esc__passeio" aria-hidden="true"><span class="id-esc__luz"></span><span class="id-esc__linha"></span><span class="id-esc__roda"><span class="id-esc__gira">${ROLAMENTO}</span></span></div>
