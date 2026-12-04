@@ -4,6 +4,7 @@
    peça a peça» — «algo simples e bem ROMAFE». Só as duas: o nome ROMAFE com o risco laranja, a saudação, dois
    cartões grandes (o rolamento do Peça A Peça, o leitor da Pick), onde cada uma corre (computador, PDA) e «Entrar».
    (4 dez.) ela: a Pick chama-se PartPicker e também corre no computador: sai o «No computador / No PDA».
+   (4 dez.) ela: «não com o nome dos portais, mais Automotive e Indústria»: Automotive abre o Peça A Peça, Indústria o PartPicker.
    Abre como os cartões da v2 (data-id-abrir, comportamento/identidade.ts). CSS: css/escolher.css.
    ========================================================= */
 import { L } from '../goparts/portal/inicio-espaco';
@@ -20,8 +21,8 @@ const ROLAMENTO = `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circ
 
 type Opcao = { id: string; nome: string; desc: string; marca: string; onde: string; ondeIc: string; pagina: string };
 const OPCOES: Opcao[] = [
-  { id: 'pecaapeca', nome: 'Peça A Peça', desc: 'Peças para a oficina: pesquisa, pedidos, guias e faturas.', marca: ROLAMENTO, onde: 'No computador', ondeIc: monitor, pagina: 'peca-a-peca/#ecra=abertura' },
-  { id: 'pick', nome: 'PartPicker', desc: 'O armazém: picking, arrumação e expedição.', marca: L(scanBarcode), onde: 'No PDA', ondeIc: smartphone, pagina: 'mobile/#ecra=abertura' },
+  { id: 'pecaapeca', nome: 'Automotive', desc: 'Peças para oficinas e frotas: pesquisa, pedidos, guias e faturas.', marca: ROLAMENTO, onde: 'No computador', ondeIc: monitor, pagina: 'peca-a-peca/#ecra=abertura' },
+  { id: 'pick', nome: 'Indústria', desc: 'Rolamentos e transmissão para a indústria: picking, arrumação e expedição.', marca: L(scanBarcode), onde: 'No PDA', ondeIc: smartphone, pagina: 'mobile/#ecra=abertura' },
 ];
 
 const cartao = (o: Opcao, i: number) => `<li style="--i:${i}"><button type="button" class="id-esc__app" data-app="${o.id}" data-id-abrir="${o.pagina}">
