@@ -66,3 +66,33 @@
 }
 
 :root .id.id-esc .id-esc__romafe { color: var(--c-logotipo, #0063aa); -webkit-text-fill-color: var(--c-logotipo, #0063aa); }
+
+/* (4 dez.) a animação a passear: uma luz azul que vagueia por trás dos cartões e um rolamento que rola pela linha
+   por cima do rodapé (a rotação acompanha o caminho, como uma roda). Com «reduzir movimento» fica tudo parado. */
+.id.id-esc { position: relative; overflow: hidden; }
+.id-esc__topo, .id-esc__meio, .id-esc__rodape { position: relative; z-index: 1; }
+.id-esc__passeio { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.id-esc__luz { position: absolute; top: 30%; left: 50%; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--e-azul) 22%, transparent), transparent 65%); filter: blur(10px); opacity: .9; }
+.id-esc__linha { position: absolute; left: 0; right: 0; bottom: 104px; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--e-azul) 45%, transparent) 20% 80%, transparent); }
+.id-esc__roda { position: absolute; left: 0; bottom: 105px; width: 30px; height: 30px; color: var(--e-azul); }
+.id-esc__gira { display: block; width: 100%; height: 100%; }
+.id-esc__gira svg { display: block; width: 100%; height: 100%; }
+.id-esc__roda::after { content: ""; position: absolute; right: 100%; top: 50%; width: 90px; height: 2px; margin-top: 13px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--e-laranja)); opacity: .7; }
+@media (prefers-reduced-motion: no-preference) {
+  .id-esc__luz { animation: id-esc-vaguear 22s ease-in-out infinite alternate; }
+  .id-esc__roda { animation: id-esc-passear 16s linear infinite; }
+  .id-esc__gira { animation: id-esc-rolar 16s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .id-esc__roda { left: 40px; } .id-esc__roda::after { display: none; } }
+@keyframes id-esc-vaguear {
+  0% { transform: translate(-38vw, -6vh) scale(.9); }
+  35% { transform: translate(-6vw, 8vh) scale(1.05); }
+  70% { transform: translate(24vw, -4vh) scale(.95); }
+  100% { transform: translate(36vw, 10vh) scale(1.1); }
+}
+@keyframes id-esc-passear { from { transform: translateX(-140px); } to { transform: translateX(calc(100vw + 40px)); } }
+/* um rolamento de 30 px percorre ~94 px por volta: em ~1600 px dá umas 17 voltas */
+@keyframes id-esc-rolar { to { transform: rotate(6120deg); } }

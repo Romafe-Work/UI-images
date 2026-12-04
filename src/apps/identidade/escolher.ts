@@ -43,6 +43,8 @@ export function escolher(): string {
     <ul class="id-esc__apps" role="list" aria-label="As tuas aplicações">${OPCOES.map(cartao).join('')}</ul>
     <label class="id-esc__lembrar"><input type="checkbox"><span>Abrir sempre a mesma aplicação neste computador</span></label>
   </main>
+  <!-- (4 dez.) ela: «coloca uma animação a passear»: um rolamento ROMAFE a rolar pela linha do fundo e uma luz azul a passear por trás dos cartões -->
+  <div class="id-esc__passeio" aria-hidden="true"><span class="id-esc__luz"></span><span class="id-esc__linha"></span><span class="id-esc__roda"><span class="id-esc__gira">${ROLAMENTO}</span></span></div>
   <footer class="id-esc__rodape"><span>2026 © Romafe SA</span><a href="tel:+351226158300">${L(phone)}+351 226 158 300</a></footer>
 </div>`;
 }
