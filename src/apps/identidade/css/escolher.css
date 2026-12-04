@@ -96,3 +96,7 @@
 @keyframes id-esc-passear { from { transform: translateX(-140px); } to { transform: translateX(calc(100vw + 40px)); } }
 /* um rolamento de 30 px percorre ~94 px por volta: em ~1600 px dá umas 17 voltas */
 @keyframes id-esc-rolar { to { transform: rotate(6120deg); } }
+/* (4 dez.) ela: «tipo rolamento cinza»: o rolamento a passear em cinzento-aço, como um rolamento de verdade */
+.id.id-esc .id-esc__roda { color: #8b97a6; }
+[data-theme="dark"] .id.id-esc .id-esc__roda { color: #a9b4c2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .id.id-esc .id-esc__roda { color: #a9b4c2; } }
