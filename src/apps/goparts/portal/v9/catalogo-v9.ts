@@ -93,6 +93,7 @@ export function CatalogBreadcrumbs(e: EstadoC9): string {
   if (e.modo === 'marca') { passos.push(['Marcas', JSON.stringify({ modo: 'marca' })]); if (e.marca) passos.push([e.marca, JSON.stringify({ modo: 'marca', marca: e.marca })]); if (e.marca && e.familia) passos.push([e.familia, JSON.stringify({ modo: 'marca', marca: e.marca, familia: e.familia })]); }
   if (e.modo === 'aplicacao') { passos.push(['Soluções por aplicação', JSON.stringify({ modo: 'aplicacao' })]); if (e.aplicacao) passos.push([SOLUCOES_DEMO.find((s) => s.id === e.aplicacao)?.nome ?? e.aplicacao, JSON.stringify({ modo: 'aplicacao', aplicacao: e.aplicacao })]); }
   if (e.modo === 'mapa') passos.push(['Explorar catálogo', JSON.stringify({ modo: 'mapa' })]);
+  if (passos.length === 1) return '';  /* (4 dez.) na entrada só diria «Catálogo», que já é o título */
   return `<nav class="c9-migalhas" aria-label="Onde está"><ol>${passos.map(([t, j], i) => `<li>${i === passos.length - 1 ? `<span aria-current="page">${esc(t)}</span>` : `<button type="button" data-c9-ir="${esc(j)}">${esc(t)}</button>`}</li>`).join('')}</ol></nav>`;
 }
 
@@ -103,10 +104,10 @@ export function CategoryShowcase(pessoal: boolean): string {
   const areas = [...hierarquia.areas()].sort((a, b) => (pessoal ? peso(b) - peso(a) : 0) || a.nome.localeCompare(b.nome, 'pt'));
   const bloco = (a: AreaDemo, i: number) => {
     const fs = hierarquia.familias(a.id), total = hierarquia.artigos({ area: a.id }).length, pc = peso(a);
-    return `<article class="c9-bloco c9-bloco--${i === 0 ? 'grande' : i < 3 ? 'medio' : 'pequeno'}" style="--i:${i}" data-c9-area="${esc(a.id)}">
+    return `<article class="c9-bloco" style="--i:${i}" data-c9-area="${esc(a.id)}">
       <button type="button" class="c9-bloco__abrir" data-c9-ir="${esc(JSON.stringify({ modo: 'familia', area: a.id }))}" aria-label="Abrir ${esc(a.nome)}">
         <span class="c9-bloco__img" aria-hidden="true">${ilustracao(fs[0])}</span>
-        <span class="c9-bloco__txt"><span class="c9-bloco__n">${n(total, 'artigo', 'artigos')} · ${n(fs.length, 'família', 'famílias')}</span><b class="c9-bloco__t">${esc(a.nome)}</b>${i === 0 ? `<span class="c9-bloco__d">${esc(a.descricao)}</span>` : ''}${pessoal && pc ? `<span class="c9-bloco__eu">${L(ICONES.history)}A sua empresa compra aqui</span>` : ''}</span>
+        <span class="c9-bloco__txt"><span class="c9-bloco__n">${n(total, 'artigo', 'artigos')} · ${n(fs.length, 'família', 'famílias')}</span><b class="c9-bloco__t">${esc(a.nome)}</b><span class="c9-bloco__d">${esc(a.descricao)}</span>${pessoal && pc ? `<span class="c9-bloco__eu">${L(ICONES.history)}A sua empresa compra aqui</span>` : ''}</span>
       </button>
       <ul class="c9-bloco__fams" role="list">${fs.map((f) => `<li><button type="button" class="c9-sub" ${irF(f)}>${esc(f)}<small>${hierarquia.artigos({ familia: f }).length}</small></button></li>`).join('')}</ul>
     </article>`;
@@ -116,6 +117,7 @@ export function CategoryShowcase(pessoal: boolean): string {
   const habituais = S.historico.maisCompradas(4).map((x) => x.artigo);
   return `<div class="c9-entrada">
     <section class="c9-mosaico" aria-label="Áreas do catálogo">${areas.map(bloco).join('')}</section>
+    ${pessoal && habituais.length ? `<section class="c9-pessoal" aria-labelledby="c9-p-t"><header><h2 class="c9-h" id="c9-p-t">${L(building)}Habitualmente adquiridos pela sua empresa</h2><p class="g9-sub">Das encomendas da conta.</p></header><div class="c9-cartoes">${habituais.map((a, i) => AssistantProductCard(a, { compacto: true, i })).join('')}</div></section>` : ''}
     <div class="c9-faixas">
       <section class="c9-faixa c9-faixa--marcas" aria-labelledby="c9-m-t"><header><h2 class="c9-h" id="c9-m-t">Marcas</h2><button type="button" class="mt__mais" data-c9-modo="marca">Todas as marcas${L(ICONES.arrowRight)}</button></header>
         <ul class="c9-marcas" role="list">${marcas.map(([m, x], i) => `<li style="--i:${i}"><button type="button" class="c9-marca" data-c9-ir="${esc(JSON.stringify({ modo: 'marca', marca: m }))}"><b>${esc(m)}</b><small>${n(x, 'artigo', 'artigos')} · ${n(new Set(hierarquia.artigos({ marca: m }).map(familiaDe)).size, 'família', 'famílias')}</small>${pessoal && usadas.has(m) ? `<span class="c9-marca__eu">Usada pela sua empresa</span>` : ''}</button></li>`).join('')}</ul></section>
@@ -124,7 +126,6 @@ export function CategoryShowcase(pessoal: boolean): string {
       <section class="c9-faixa" aria-labelledby="c9-n-t"><header><h2 class="c9-h" id="c9-n-t">Novidades ${seloDemo('Demo')}</h2></header>
         <ul class="c9-novs" role="list">${NOVIDADES_DEMO.map((x, i) => `<li style="--i:${i}"><button type="button" class="c9-nov" data-c9-ir="${esc(JSON.stringify({ modo: 'marca', marca: x.marca }))}"><span class="c9-nov__m">${esc(x.marca)}</span><b>${esc(x.titulo)}</b><small>${esc(x.texto)}</small></button></li>`).join('')}</ul></section>
     </div>
-    ${pessoal && habituais.length ? `<section class="c9-pessoal" aria-labelledby="c9-p-t"><header><h2 class="c9-h" id="c9-p-t">${L(building)}Habitualmente adquiridos pela sua empresa</h2><p class="g9-sub">Já adquiridos anteriormente: das encomendas da conta.</p></header><div class="c9-cartoes">${habituais.map((a, i) => AssistantProductCard(a, { compacto: true, i, razao: { artigo: a, base: 'historico', razao: 'Já adquirido anteriormente pela sua empresa.' } })).join('')}</div></section>` : ''}
   </div>`;
 }
 
@@ -251,7 +252,6 @@ export function catalogoV9Html(est: EstadoPaginaC9 = ''): string {
   const e: EstadoC9 = est === 'vazia' ? { modo: 'marca', marca: 'NSK', familia: 'Lubrificantes', pessoal: true } : { modo: 'entrada', pessoal: true };
   return `<div class="portal portal--v3 portal--v22 portal--noite portal--ini3 portal--v9 portal--c9">
   <main class="c9" data-c9${est ? ` data-estado="${est}"` : ''}>
-    <div class="c9-fundo" aria-hidden="true">${rolamentoSvg('c9f', 'carregar', 'c9-fundo__svg', .6)}</div>
     <header class="c9-cabeca"><div><h1 class="gar__titulo">Catálogo</h1><p class="gar__sub">O portefólio da Romafe: famílias, marcas e soluções — para explorar e perceber o que vai com quê.</p></div>
       <div class="g9-seg c9-pessoal-t" role="group" aria-label="Mostrar"><button type="button" class="g9-seg__b" data-c9-pessoal="1" aria-pressed="${e.pessoal}">${L(building)}Para a sua empresa</button><button type="button" class="g9-seg__b" data-c9-pessoal="0" aria-pressed="${!e.pessoal}">${L(sparkles)}Catálogo completo</button></div></header>
     ${CatalogExplorer(e)}
